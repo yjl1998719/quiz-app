@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>安全生产 · 刷题测验</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --blue:#0071e3;--blue-hover:#0060c7;
+  --green:#2ea043;--orange:#f08800;--red:#e01e2f;
+  --text:#1d1d1f;--text2:#6e6e73;--text3:#aeaeb2;
+  --bg:#f5f5f7;--card:#fff;--border:#e0e0e5;
+  --r:20px;--rs:14px;--btn-r:26px;
+}
+
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  background:var(--bg);min-height:100vh;min-height:100dvh;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  color:var(--text);letter-spacing:-.01em;line-height:1.5;
+}
+.container{max-width:680px;margin:0 auto;padding:20px 16px 80px}
+
+.header{text-align:center;padding:40px 20px 32px}
+.header .shield{width:56px;height:56px;margin:0 auto 16px;border-radius:16px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;box-shadow:0 8px 24px rgba(0,113,227,.28)}
+.header h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.header .sub{font-size:14px;color:var(--text2);font-weight:400}
+
+.mode-select{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:480px){.mode-select{grid-template-columns:1fr}}
+.mode-card{background:var(--card);border-radius:var(--r);padding:34px 24px 28px;text-align:center;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);transition:all .35s cubic-bezier(.25,.1,.25,1);border:1.5px solid transparent}
+.mode-card:active{transform:scale(.97)}
+.mode-card .card-icon{width:44px;height:44px;border-radius:12px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.mode-card.practice .card-icon{background:#fff3e0;color:var(--orange)}
+.mode-card.exam .card-icon{background:#e8f2fd;color:var(--blue)}
+.mode-card h2{font-size:18px;font-weight:600;margin-bottom:6px;letter-spacing:-.01em}
+.mode-card .desc{font-size:13px;color:var(--text2);line-height:1.6;font-weight:400}
+.mode-card .tag{display:inline-block;margin-top:14px;padding:4px 13px;border-radius:20px;font-size:11px;font-weight:600}
+.mode-card.practice .tag{background:#fff3e0;color:#c26a00}
+.mode-card.exam .tag{background:#e8f2fd;color:var(--blue)}
+.mode-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.mode-card.practice:hover{border-color:#ffe0b2}
+.mode-card.exam:hover{border-color:#b3d4fc}
+
+.score-bar{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);padding:10px 18px;border-radius:var(--rs);display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);position:sticky;top:14px;z-index:10;flex-wrap:wrap;gap:6px;border:1px solid rgba(0,0,0,.05);font-size:13px;font-weight:500}
+.score-bar .info{color:var(--text2)}
+.score-bar .info span{color:var(--text);font-weight:600}
+.progress{color:var(--blue)}
+.timer{color:var(--text2);font-variant-numeric:tabular-nums}
+.practice-stats{color:var(--text2)}
+.practice-stats .pt-correct{color:var(--green);font-weight:600}
+
+.main-layout{display:flex;gap:14px;align-items:flex-start}
+.question-area{flex:1;min-width:0}
+.nav-panel{width:170px;flex-shrink:0}
+@media(max-width:680px){.main-layout{flex-direction:column-reverse}.nav-panel{width:100%}}
+
+.nav-panel-inner{background:var(--card);border-radius:var(--rs);padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04);position:sticky;top:76px}
+.nav-panel-inner .nav-title{font-size:11px;color:var(--text3);margin-bottom:10px;font-weight:500;text-align:center;letter-spacing:.04em;text-transform:uppercase}
+.nav-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.nav-dot{width:100%;aspect-ratio:1;border-radius:6px;border:1px solid var(--border);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--text3);transition:all .2s cubic-bezier(.25,.1,.25,1);font-weight:500}
+.nav-dot:active{transform:scale(.92)}
+.nav-dot.current{border-color:var(--blue);background:var(--blue);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(0,113,227,.28)}
+.nav-dot.answered{border-color:var(--green);background:#e6f4ea;color:var(--green);font-weight:600}
+.nav-dot.answered.current{border-color:var(--blue);background:var(--blue);color:#fff}
+.nav-legend{display:flex;justify-content:center;gap:12px;margin-top:10px;font-size:10px;color:var(--text3)}
+.nav-legend span{display:flex;align-items:center;gap:4px}
+.nav-legend i{width:7px;height:7px;border-radius:50%;display:block}
+.nav-legend i.unanswered{background:var(--border)}
+.nav-legend i.current{background:var(--blue)}
+.nav-legend i.answered{background:var(--green)}
+
+.question-card{background:var(--card);border-radius:var(--r);padding:28px 28px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);animation:cardIn .3s cubic-bezier(.25,.1,.25,1);min-height:340px;display:flex;flex-direction:column}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.q-header{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-shrink:0}
+.q-meta{font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.02em}
+.q-meta.choice{background:#e8f2fd;color:var(--blue)}
+.q-meta.tf{background:#fff3e0;color:var(--orange)}
+.q-meta.multi{background:#f3e8fd;color:#7c3aed}
+.q-meta.fill{background:#e8faf0;color:var(--green)}
+.q-num{font-size:13px;color:var(--text3);font-weight:500}
+.q-text{font-size:18px;font-weight:500;line-height:1.7;margin-bottom:24px;letter-spacing:-.01em;flex-shrink:0}
+.answer-area{flex:1;display:flex;flex-direction:column;justify-content:center}
+
+.options{display:flex;flex-direction:column;gap:10px}
+.opt-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--rs);cursor:pointer;transition:all .18s cubic-bezier(.25,.1,.25,1);font-size:15px;font-weight:400;color:var(--text);-webkit-tap-highlight-color:transparent;user-select:none}
+.opt-row:active{transform:scale(.98)}
+.opt-row .radio-dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s cubic-bezier(.25,.1,.25,1)}
+.opt-row .radio-dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue);transform:scale(0);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.opt-row.selected{border-color:var(--blue);background:#f5f9ff}
+.opt-row.selected .radio-dot{border-color:var(--blue)}
+.opt-row.selected .radio-dot::after{transform:scale(1)}
+.opt-row .opt-letter{font-weight:600;color:var(--text3);min-width:20px}
+.opt-row.selected .opt-letter{color:var(--blue)}
+.opt-row .opt-text{flex:1}
+
+.opt-row.correct{border-color:var(--green)!important;background:#e6f4ea!important}
+.opt-row.correct .radio-dot{border-color:var(--green)!important}
+.opt-row.correct .radio-dot::after{background:var(--green);transform:scale(1)}
+.opt-row.correct .opt-letter{color:var(--green)!important}
+.opt-row.wrong{border-color:var(--red)!important;background:#fef0f0!important}
+.opt-row.wrong .radio-dot{border-color:var(--red)!important}
+.opt-row.wrong .radio-dot::after{background:var(--red);transform:scale(1)}
+.opt-row.wrong .opt-letter{color:var(--red)!important}
+
+.tf-options{display:flex;gap:16px;min-height:180px;align-items:stretch}
+.tf-opt{flex:1;text-align:center;padding:32px 16px;border:2px solid var(--border);border-radius:var(--rs);cursor:pointer;font-size:17px;font-weight:500;transition:all .18s cubic-bezier(.25,.1,.25,1);-webkit-tap-highlight-color:transparent;user-select:none;display:flex;align-items:center;justify-content:center;gap:10px}
+.tf-opt:active{transform:scale(.97)}
+.tf-opt .tf-icon{font-size:18px}
+.tf-opt.selected{border-color:var(--orange);background:#fff8f0;color:var(--orange)}
+.tf-opt.correct{border-color:var(--green)!important;background:#e6f4ea!important;color:var(--green)!important}
+.tf-opt.wrong{border-color:var(--red)!important;background:#fef0f0!important;color:var(--red)!important}
+
+.feedback{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:var(--rs);margin-top:16px;font-size:14px;font-weight:500;animation:cardIn .25s cubic-bezier(.25,.1,.25,1)}
+.feedback.ok{background:#e6f4ea;color:var(--green)}
+.feedback.fail{background:#fef0f0;color:var(--red)}
+
+.nav-buttons{display:flex;gap:12px;margin-top:18px}
+.btn{border:none;border-radius:var(--btn-r);font-size:15px;font-weight:500;cursor:pointer;transition:all .2s cubic-bezier(.25,.1,.25,1);padding:13px 28px;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;text-align:center}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none!important}
+.btn-primary{background:var(--blue);color:#fff;flex:1}
+.btn-primary:hover:not(:disabled){background:var(--blue-hover)}
+.btn-secondary{background:#f2f2f2;color:var(--text);flex:1}
+.btn-secondary:hover:not(:disabled){background:#e5e5e5}
+.btn-submit{background:var(--blue);color:#fff;padding:15px;font-size:16px;font-weight:600;width:100%;border-radius:var(--btn-r)}
+.btn-submit:hover:not(:disabled){background:var(--blue-hover)}
+.btn-submit:disabled{background:#e8e8ed;color:var(--text3)}
+.btn-back{background:transparent;color:var(--blue);margin-bottom:16px;padding:6px 2px;font-size:14px;font-weight:400;display:inline-flex;align-items:center;gap:4px}
+
+.result-wrap{background:var(--card);border-radius:var(--r);padding:44px 28px 36px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);animation:cardIn .4s cubic-bezier(.25,.1,.25,1)}
+.score-ring{width:140px;height:140px;margin:0 auto 24px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:700;letter-spacing:-.03em}
+.score-grade{font-size:20px;font-weight:600;margin-bottom:8px;letter-spacing:-.01em}
+.score-meta{font-size:14px;color:var(--text2);margin-bottom:6px;line-height:1.6}
+
+.review-section{text-align:left;margin-top:36px}
+.review-section h2{font-size:18px;font-weight:600;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #eee}
+.review-item{background:#fafafa;border-radius:var(--rs);padding:16px 18px;margin-bottom:10px;border:1px solid #eee}
+.review-item .ri-num{font-size:11px;color:var(--text3);margin-bottom:4px}
+.review-item .ri-q{font-size:14px;font-weight:500;margin-bottom:8px}
+.review-item .ri-ans{font-size:13px;color:var(--text2);line-height:1.6}
+.review-item .ri-ans .a-wrong{color:var(--red);font-weight:500}
+.review-item .ri-ans .a-right{color:var(--green);font-weight:500}
+
+.btn-group{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn-group .btn{flex:1;min-width:120px}
+.empty-warn{text-align:center;color:var(--red);font-size:13px;padding:12px;background:#fef0f0;border-radius:var(--rs);margin-top:12px;display:none}
+
+/* Bank Selector */
+.bank-tabs{display:flex;gap:8px;margin-bottom:16px;background:var(--card);border-radius:var(--btn-r);padding:4px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.bank-tab{flex:1;text-align:center;padding:10px 12px;border-radius:22px;font-size:14px;font-weight:500;cursor:pointer;transition:all .25s cubic-bezier(.25,.1,.25,1);color:var(--text2);border:none;background:transparent;-webkit-tap-highlight-color:transparent}
+.bank-tab.active{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(0,113,227,.25)}
+.bank-tab:active{transform:scale(.96)}
+.sub-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;justify-content:center}
+.sub-tab{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text2);transition:all .2s cubic-bezier(.25,.1,.25,1);-webkit-tap-highlight-color:transparent}
+.sub-tab.active{border-color:var(--blue);background:#e8f2fd;color:var(--blue)}
+.sub-tab:active{transform:scale(.95)}
+.bank-info{text-align:center;font-size:12px;color:var(--text3);margin-bottom:14px}
+
+/* Multi & Fill */
+.opt-row .check-box{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s cubic-bezier(.25,.1,.25,1)}
+.opt-row .check-box::after{content:"";width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);opacity:0;transition:opacity .15s}
+.opt-row.selected .check-box{background:var(--blue);border-color:var(--blue)}
+.opt-row.selected .check-box::after{opacity:1}
+.opt-row.correct .check-box{background:var(--green);border-color:var(--green)}
+.opt-row.correct .check-box::after{opacity:1}
+.opt-row.wrong .check-box{background:var(--red);border-color:var(--red)}
+.fill-row{display:flex;gap:8px;align-items:stretch}
+.fill-input{flex:1;padding:14px 16px;border:2px solid var(--border);border-radius:var(--rs);font-size:17px;font-family:inherit;color:var(--text);background:var(--card);outline:none;transition:border-color .2s;-webkit-appearance:none;min-width:0}
+.fill-input:focus{border-color:var(--blue)}
+.fill-input.correct{border-color:var(--green)!important;background:#e6f4ea!important}
+.fill-input.wrong{border-color:var(--red)!important;background:#fef0f0!important}
+.btn-fill-confirm{flex-shrink:0;border:none;border-radius:var(--rs);font-size:15px;font-weight:500;cursor:pointer;padding:14px 20px;background:var(--blue);color:#fff;transition:all .2s cubic-bezier(.25,.1,.25,1);-webkit-tap-highlight-color:transparent}
+.btn-fill-confirm:active{transform:scale(.96)}
+.btn-fill-confirm:hover{background:var(--blue-hover)}
+.fill-answer{font-size:14px;color:var(--green);margin-top:6px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="shield">&#9700;</div>
+  <h1>安全生产知识测验</h1>
+  <p class="sub">武义 · 一般行业负责人及安管员复习题库</p>
+</div>
+
+<div id="bankSelect">
+  <div class="bank-tabs">
+    <button class="bank-tab active" onclick="switchBank('safety')" id="bank-safety">安 全 生 产</button>
+    <button class="bank-tab" onclick="switchBank('culture')" id="bank-culture">文 化 题 库</button>
+  </div>
+  <div class="sub-tabs" id="subTabs" style="display:none">
+    <span class="sub-tab active" onclick="switchSubBank('all')" id="sub-all">全部</span>
+    <span class="sub-tab" onclick="switchSubBank('现代文学')" id="sub-现代文学">现代文学</span>
+    <span class="sub-tab" onclick="switchSubBank('古代文学')" id="sub-古代文学">古代文学</span>
+    <span class="sub-tab" onclick="switchSubBank('应用写作')" id="sub-应用写作">应用写作</span>
+  </div>
+  <div class="bank-info" id="bankInfo">安全生产 &middot; 197 题（单选 107 + 判断 90）</div>
+</div>
+
+<div id="modeSelect">
+<div class="mode-select">
+  <div class="mode-card practice" onclick="startPractice()">
+    <div class="card-icon">&#9997;</div>
+    <h2>刷题模式</h2>
+    <p class="desc">随机出题，即时反馈<br>不限题量，自由练习</p>
+    <span class="tag">自由练习</span>
+  </div>
+  <div class="mode-card exam" id="examCard" onclick="startExam()">
+    <div class="card-icon">&#9633;</div>
+    <h2>考试模式</h2>
+    <p class="desc">50 单选 + 50 判断<br>共 100 题，满分 100 分</p>
+    <span class="tag">模拟考试</span>
+  </div>
+</div>
+</div>
+
+<div id="quizArea" style="display:none">
+  <button class="btn btn-back" onclick="backToMenu()">&#8592; 返回</button>
+  <div id="modeBar"></div>
+  <div class="main-layout">
+    <div class="question-area">
+      <div id="questionCard"></div>
+      <div id="feedbackArea"></div>
+      <div class="nav-buttons" id="navButtons"></div>
+      <div class="empty-warn" id="emptyWarn"></div>
+      <div id="submitArea"></div>
+    </div>
+    <div class="nav-panel" id="navPanel" style="display:none"></div>
+  </div>
+</div>
+
+<div id="resultArea" style="display:none"></div>
+
+</div>
+
+<script>
+
+var ALL_CHOICE = [{"id": 1, "question": "（）谁组织制定并实施本单位安全生产规章制度和操作规程、安全生产教育和培训计划", "options": {"A": "主要负责人", "B": "安全生产管理人员", "C": "保安"}, "answer": "A", "type": "choice"}, {"id": 2, "question": "叶某为某国有企业的主要负责人，下列关于叶某在安全生产方面的职责的表述，不正确的是(  )", "options": {"A": "组织制定本单位的安全生产规章制度", "B": "组织制定本单位的事故应急救援预案", "C": "亲自为职工讲授安全生产培训课程", "D": "保证本单位安全生产投人的有效实施"}, "answer": "C", "type": "choice"}, {"id": 3, "question": "关于临时用电，下列说法错误的是？", "options": {"A": "规范安装漏电保护器", "B": "各类电气线路私拉乱接且未进行套管或防护", "C": "电线绝缘外皮未破损"}, "answer": "B", "type": "choice"}, {"id": 4, "question": "关于生产经营单位提取和使用安全生产费用，正确的说法是(  )", "options": {"A": "所有生产经营单位都应当提取安全生产费用", "B": "生产经营单位可以根据本单位情况，自行决定是否提取安全生产费用", "C": "安全生产工作经费较为充足，或者安全生产状况较好的生产经营单位，可以不提取安全生产费用", "D": "有关生产经营单位应当按照国家有关规定提取和使用安全生产费用"}, "answer": "D", "type": "choice"}, {"id": 5, "question": "登高作业平台需设置栏杆，且栏杆高度不低于（）m", "options": {"A": "1", "B": "1.05", "C": "3"}, "answer": "B", "type": "choice"}, {"id": 6, "question": "某化工厂委托一家安全生产服务机构为本单位提供安全生产管理服务，在这种情况下，保证该厂安全生产的责任(  )", "options": {"A": "仍由该厂负责", "B": "由接受委托的安全生产服务机构负责", "C": "主要由接受委托的安全生产服务机构负责，该厂承担相应责任", "D": "由双方在委托合同中约定"}, "answer": "A", "type": "choice"}, {"id": 7, "question": "下列表述中，不属于生产经营单位的安全生产管理人员法定职责的是， (  )", "options": {"A": "落实本单位重大危险源的安全管理措施", "B": "为本单位主要负责人起草有关安全生产管理的讲话材料", "C": "组织或者参与本单位应急救援演练", "D": "落实本单位安全生产整改措施"}, "answer": "B", "type": "choice"}, {"id": 8, "question": "机械、轻工企业使用非水性漆的调漆间、喷漆室需设置（）", "options": {"A": "固定式可燃气体浓度监测报警装置", "B": "通风设施", "C": "以上两者都需要"}, "answer": "C", "type": "choice"}, {"id": 9, "question": "关于生产经营单位对从业人员进行安全生产教育和培训的说法，正确的是(  )", "options": {"A": "对所有从业人员都应当进行安全生产教育和培训", "B": "对有过相似工作经验的从业人员可以不进行安全生产教育和培训", "C": "从业人员培训不合格的应予以辞退", "D": "可以根据情况决定是否建立安全生产教育和培训档案"}, "answer": "A", "type": "choice"}, {"id": 10, "question": "生产经营单位新建、改建、扩建工程项目的安全设施，必须做到与主体工程“三同时”。以下哪项不属于“三同时”的内容(  )", "options": {"A": "同时设计", "B": "同时施工", "C": "同时验收", "D": "同时投人生产和使用"}, "answer": "C", "type": "choice"}, {"id": 11, "question": "铸造用熔炼炉、精炼炉、压铸机、氧枪的冷却水系统需（）", "options": {"A": "设置出水温度、进出水流量差监测报警装置", "B": "监测报警装置需与熔融金属加热、输送控制系统联锁", "C": "以上都是"}, "answer": "C", "type": "choice"}, {"id": 12, "question": "生产经营单位的安全生产管理人员在对本单位安全生产状况进行检查时，对发现的安全问题，正确的处理方式是(  )", "options": {"A": "应当立即报告主管的负有安全生产监督管理职责的部门", "B": "应当首先报告本单位主要负责人", "C": "应当首先报告本单位有关负责人", "D": "应当立即处理；不能处理的，应当及时报告本单位有关负责人"}, "answer": "D", "type": "choice"}, {"id": 13, "question": "两个以上生产经营单位在同一作业区域内进行生产经营活动，可能危及对方生产安全时，正确的处理方式是(  )", "options": {"A": "互相提醒注意安全后继续进行生产经营活动", "B": "由各自主管的负有安全生产监督管理职责的部门确定生产经营活动方案", "C": "各方自行采取安全措施", "D": "签订安全生产管理协议，明确各自的安全生产管理职责和应当采取的安全措施，并指定专职安全生产管理人员进行安全检查与协调"}, "answer": "D", "type": "choice"}, {"id": 14, "question": "从业人员发现事故隐患或者其他不安全因素，正确的处理方法是(  )", "options": {"A": "一定要自己想办法排除隐患", "B": "立即停止作业", "C": "告知工友注意安全后继续作业", "D": "立即向现场安全生产管理人员或者本单位负责人报告"}, "answer": "D", "type": "choice"}, {"id": 15, "question": "关于煤磨袋式收尘器、煤粉仓，以下说法正确的是？", "options": {"A": "设置温度和固定式一氧化碳浓度监测报警装置", "B": "设置气体灭火装置", "C": "以上都对"}, "answer": "C", "type": "choice"}, {"id": 16, "question": "下列关于建立应急救援组织的表述正确的是(  )", "options": {"A": "生产经营单位都应当建立应急救援组织", "B": "危险物品的生产、经营、储存单位以及矿山、金属冶炼、城市轨道交通运营、建筑施工单位都应当建立应急救援组织", "C": "生产经营规模较小的危险物品生产单位可以不建立应急救援组织，不配备应急救援人员", "D": "金属冶炼企业、城市轨道交通运营企业应当建立应急救援组织；生产经营规模较小的，可以不建立应急救援组织，但应当指定兼职的应急救援人员"}, "answer": "D", "type": "choice"}, {"id": 17, "question": "铝加工深井铸造机钢丝卷扬系统不可以（）", "options": {"A": "选用非钢芯钢丝绳", "B": "落实钢丝绳定期检查制度", "C": "落实钢丝绳定期更换制度"}, "answer": "A", "type": "choice"}, {"id": 18, "question": "某生产经营单位主要负责人张某在本单位发生生产安全事故后逃匿，根据《安全生产法》的有关规定，应当处以拘留(  )", "options": {"A": "5 日", "B": "10 日", "C": "15 日", "D": "30 日"}, "answer": "C", "type": "choice"}, {"id": 19, "question": "修改后的《安全生产法》由习近平主席于2021年签署第八十八号令予以公布，自 2021年(  )起施行", "options": {"A": "3 月 1 日", "B": "6 月 1 日", "C": "9 月 1 日", "D": "12 月 1 日"}, "answer": "C", "type": "choice"}, {"id": 20, "question": "《安全生产法》规定，生产经营单位的主要负责人对本单位安全生产工作负有(  )个方面的职责。(  )", "options": {"A": "6", "B": "7", "C": "8", "D": "14"}, "answer": "B", "type": "choice"}, {"id": 21, "question": "依据《安全生产法》规定，不具备安全生产条件的生产经营单位(  )", "options": {"A": "经主管部门批准后允许生产经营", "B": "不得从事生产经营活动", "C": "经安全生产监管部门批准后可从事生产经营活动", "D": "经国家安全监督管理总局批准后方可从事生产经营活动"}, "answer": "B", "type": "choice"}, {"id": 22, "question": "《安全生产法》规定：生产经营单位新建、改建、扩建工程项目的(  )，必须与主体工程同时设计、同时施工、同时投入生产和使用", "options": {"A": "生活设施", "B": "福利设施", "C": "安全设施", "D": "工作设施"}, "answer": "C", "type": "choice"}, {"id": 23, "question": "依据《安全生产法》的规定，国家对严重危及生产安全的工艺、设备实施(  )制度", "options": {"A": "审批", "B": "登记", "C": "淘汰", "D": "监管"}, "answer": "C", "type": "choice"}, {"id": 24, "question": "企业与从业人员订立的劳动合同，应当载明有关保障从业人员劳动安全、防止职业危害的事项，以及依法为从业人员办理(  )的事项", "options": {"A": "工伤保险", "B": "社会保险", "C": "工伤社会保险", "D": "失业保险"}, "answer": "A", "type": "choice"}, {"id": 25, "question": "依据《安全生产法》的规定，生产经营单位的从业人员有权了解其作业场所和工作岗位存在的危险因素、防范措施及(  )", "options": {"A": "劳动用工情况", "B": "安全技术措施", "C": "安全投入资金情况", "D": "事故应急措施"}, "answer": "D", "type": "choice"}, {"id": 26, "question": "关于煤气管道，下列说法错误的是？", "options": {"A": "同一煤气管道隔断装置的两侧共用一个排水器", "B": "不同煤气管道排水器上部的排水管不连通", "C": "不同介质的煤气管道不可共用一个排水器"}, "answer": "A", "type": "choice"}, {"id": 27, "question": "依据《安全生产法》的规定，从业人员发现直接危及人身安全的紧急情况时，可以(  )后撤离现场", "options": {"A": "经安全管理人员同意", "B": "经单位负责人批准", "C": "经现场负责人同意", "D": "采取可能的应急措施"}, "answer": "D", "type": "choice"}, {"id": 28, "question": "依据《安全生产法》的规定，生产经营单位与从业人员订立的劳动合同，应当载明有关保障从业人员劳动安全和(  )的事项", "options": {"A": "事故应急措施", "B": "防止职业危害", "C": "安全技术措施", "D": "职业危害申报"}, "answer": "B", "type": "choice"}, {"id": 29, "question": "依据《安全生产法》的规定， (  )应当制定本单位生产安全事故应急救援预案", "options": {"A": "国家安全监督管理部门", "B": "工会组织", "C": "生产经营单位", "D": "县级以上人民政府"}, "answer": "C", "type": "choice"}, {"id": 30, "question": "生产经营单位应当为从业人员提供符合(  )的劳动防护用品，不符合要求的，不准提供", "options": {"A": "行业标准或者企业标准", "B": "国家标准或者行业标准", "C": "国家标准或者企业标准", "D": "企业标准或者地方标准"}, "answer": "B", "type": "choice"}, {"id": 31, "question": "依据《安全生产法》的规定，生产经营单位必须对安全设备进行(  )维护、保养", "options": {"A": "定期", "B": "周期性", "C": "经常性", "D": "一次性"}, "answer": "C", "type": "choice"}, {"id": 32, "question": "关于冶金企业，下列说法正确的是？", "options": {"A": "高炉生产期间炉顶工作压力设定值可超过设计文件规定的最高工作压力", "B": "炉顶工作压力监测装置需与炉顶放散阀联锁", "C": "炉顶放散阀的联锁放散压力设定值可超过设备设计压力值"}, "answer": "B", "type": "choice"}, {"id": 33, "question": "根据《安全生产法》的规定，储存(  )的仓库不得与员工宿舍在同一座建筑物内，并应当与员工宿舍保持距离", "options": {"A": "印刷品", "B": "仿制品", "C": "烟花爆竹", "D": "电动工具"}, "answer": "C", "type": "choice"}, {"id": 34, "question": "《安全生产法》规定，生产经营单位应当在有较大危险因素的生产经营场所和有关设施、设备上，设置明显的(  )", "options": {"A": "安全使用标志", "B": "安全警示标志", "C": "安全合格标志", "D": "安全检验检测标志"}, "answer": "B", "type": "choice"}, {"id": 35, "question": "煤气生产、回收净化、加压混合、储存、使用设施附近的会议室、活动室、休息室、操作室、交接班室、更衣室等6类人员聚集场所，以及可能发生煤气泄漏、积聚的场所和部位需（）", "options": {"A": "设置固定式一氧化碳浓度监测报警装置", "B": "监测数据需接入24h有人值守场所", "C": "以上都是"}, "answer": "C", "type": "choice"}, {"id": 36, "question": "依照《安全生产法》的规定，企业(  )与从业人员订立协议，免除或者减轻其对从业人员因生产安全事故伤亡依法应承担的责任", "options": {"A": "可以", "B": "经有关部门批准可以", "C": "不得", "D": "一般不得"}, "answer": "C", "type": "choice"}, {"id": 37, "question": "（）等安全附件、安全保护装置等缺少、失效或失灵，为特种设备严重事故隐患", "options": {"A": "安全阀、压力表", "B": "爆破片", "C": "以上都是"}, "answer": "C", "type": "choice"}, {"id": 38, "question": "《安全生产法》规定，企业主要负责人在本单位发生重大生产安全事故时，不立即组织抢救或者在事故调查处理期间擅离职守或者逃匿的，给予降职、撤职的处分，对逃匿的处(  ) 日以下的拘留", "options": {"A": "5", "B": "10", "C": "15", "D": "20"}, "answer": "C", "type": "choice"}, {"id": 39, "question": "依据《安全生产法》的规定,生产经营单位从业人员安全生产培训教育的费用由(  )承担", "options": {"A": "从业人员", "B": "安全培训机构", "C": "政府主管部门", "D": "生产经营单位"}, "answer": "D", "type": "choice"}, {"id": 40, "question": "依据法的效力解释，《安全生产法》的效力是依据哪种原则设置的(  )", "options": {"A": "属地原则", "B": "属人原则", "C": "属人原则与属地原则相结合", "D": "以上内容都不是"}, "answer": "C", "type": "choice"}, {"id": 41, "question": "依据《安全生产法》的规定,生产经营单位发生生产安全事故后，事故现场有关人员应当立即报告(  )", "options": {"A": "本单位负责人", "B": "所在地市总工会", "C": "所在地安全生产监管部门", "D": "所在地人民政府"}, "answer": "A", "type": "choice"}, {"id": 42, "question": "《安全生产法》规定，生产经营单位不得因从业人员对本单位安全生产工作提出批评、检举、控告或者(  )而降低其工资、福利等待遇或者解除与其订立的劳动合同", "options": {"A": "紧急情况下停止作业、拒绝违章指挥", "B": "拒绝违章指挥、强令冒险作业", "C": "强令冒险作业、紧急情况下的撤离", "D": "紧急情况下停止作业、紧急撤离"}, "answer": "B", "type": "choice"}, {"id": 43, "question": "《安全生产法》规定，生产经营单位必须遵守本法和其他有关安全生产的法律、法规，加强安全生产管理，建立、健全(  )，完善安全生产条件，确保安全生产", "options": {"A": "安全生产问责制度", "B": "安全生产预防制度", "C": "安全生产保障制度", "D": "安全生产责任制度"}, "answer": "D", "type": "choice"}, {"id": 44, "question": "《安全生产法》体现了( )的理念，在赋予各种法律主体必要权利的同时设定其应尽的义务", "options": {"A": "以人为本", "B": "效率为上", "C": "降低事故率", "D": "安全监管"}, "answer": "A", "type": "choice"}, {"id": 45, "question": "依据《安全生产法》的规定，生产经营单位要具备法定的安全生产条件，必须有相应的资金保障，(  )是生产经营单位的“保命钱”", "options": {"A": "安全意识", "B": "安全产出", "C": "安全投入", "D": "安全责任"}, "answer": "C", "type": "choice"}, {"id": 46, "question": "特种设备存在（）无改造、修理价值，或者达到安全技术规范规定的其他报废条件，未依法履行报废义务，并办理使用登记证书注销手续，为特种设备严重事故隐患", "options": {"A": "严重事故隐患", "B": "较大事故隐患", "C": "一般事故隐患"}, "answer": "A", "type": "choice"}, {"id": 47, "question": "《安全生产法》规定，从业人员应当接受安全生产教育和培训，掌握本职工作所需的安全生产知识，提高(  )，增强事故预防和应急处理能力", "options": {"A": "安全生产技能", "B": "安全生产意识", "C": "安全培训技能", "D": "文化素质"}, "answer": "A", "type": "choice"}, {"id": 48, "question": "存在未经许可，擅自从事移动式压力容器或者气瓶（）活动，为特种设备严重事故隐患", "options": {"A": "生产", "B": "销售", "C": "充装"}, "answer": "C", "type": "choice"}, {"id": 49, "question": "以操作人员的操作位置所在平面为基准，凡高度在（）之内的所有传动带、转轴、传动链、联轴节、带轮、齿轮、飞轮、链轮、电锯等外露危险零部件及危险部位，未设置安全防护装置，为工贸企业重点问题", "options": {"A": "2m", "B": "1.5m", "C": "3m"}, "answer": "A", "type": "choice"}, {"id": 50, "question": "依据《安全生产法》，生产经营单位与从业人员订立协议，免除或者减轻其对从业人员因生产安全事故伤亡依法应承担的责任的，该协议无效；对生产经营单位(  )", "options": {"A": "责令停止生产", "B": "责令停产整顿", "C": "责令限期改正", "D": "主要负责人、个人经营的投资人给予罚款处罚"}, "answer": "D", "type": "choice"}, {"id": 51, "question": "依据《安全生产法》的规定，矿山企业应当建立应急救援组织，生产规模较小的，可以不建立应急救援组织，但应当(  )", "options": {"A": "指定兼职的应急救援人员", "B": "指定专职的应急救援人员", "C": "与政府监管部门签订救援协议", "D": "与保险公司签订意外伤害保险"}, "answer": "B", "type": "choice"}, {"id": 52, "question": "依据《安全生产法》，全面负责领导安全生产工作，在生产安全事故的应急救援工作中处于组织领导核心地位的是(  )", "options": {"A": "县级以上地方各级人民政府", "B": "国务院安全生产监督管理部门", "C": "国家安全生产应急救援指挥中心", "D": "负有安全生产监督管理职责的部门"}, "answer": "A", "type": "choice"}, {"id": 53, "question": "(  )依法对安全生产工作进行监督", "options": {"A": "安全生产监督管理部门", "B": "生产经营单位", "C": "安全生产中介机构", "D": "工会"}, "answer": "D", "type": "choice"}, {"id": 54, "question": "事故调查报告应及时向(  )公布", "options": {"A": "社会", "B": "工会", "C": "从业人员", "D": "政府部门"}, "answer": "A", "type": "choice"}, {"id": 55, "question": "《安全生产法》共计有 7 章(  )条", "options": {"A": "97", "B": "114", "C": "119", "D": "95"}, "answer": "C", "type": "choice"}, {"id": 56, "question": "梯段高度大于（）的固定式登高梯未设置背笼，移动式登高梯未采取防滑措施，为工贸企业重点问题", "options": {"A": "5m", "B": "6m", "C": "7m"}, "answer": "C", "type": "choice"}, {"id": 57, "question": "依据《安全生产法》的规定，生产经营单位新建、改建或扩建的工程项目中的安全设施是否符合要求，是确保安全生产和从业人人身安全和健康的(  )", "options": {"A": "基本要求", "B": "重要条件", "C": "前提条件", "D": "主要措施"}, "answer": "B", "type": "choice"}, {"id": 58, "question": "有关地方人民政府、负有安全生产监督管理职责的部门，对生产安全事故隐瞒不报、谎报或者(  )的，对直接负责的主管人员和其他直接负责人员依法给予处分", "options": {"A": "拖延不报", "B": "迟报", "C": "被举报", "D": "不报"}, "answer": "B", "type": "choice"}, {"id": 59, "question": "依据《安全生产法》的规定，生产经营单位的建设项目的安全设施必须做到“三同时”，即生产经营单位新建、改建、扩建工程项目的安全设施，必须与主体工程(  )", "options": {"A": "同时勘察、同时设计、同时施工", "B": "同时审批、同时设计、同时施工", "C": "同时设计、同时施工、同时投入生产和使用", "D": "同时施工、同时修复、同时投入生产和使用"}, "answer": "C", "type": "choice"}, {"id": 60, "question": "餐饮等行业的生产经营单位使用燃气的，未安装（）或其未正常使用，为工贸企业重点问题", "options": {"A": "有毒气体报警装置", "B": "可燃气体报警装置", "C": "火灾监测报警装置"}, "answer": "B", "type": "choice"}, {"id": 61, "question": "按照《安全生产法》的规定，国务院安全生产监督管理部门对全国安全生产工作实施(  )", "options": {"A": "综合管理", "B": "综合监督管理", "C": "监督管理", "D": "规划管理"}, "answer": "B", "type": "choice"}, {"id": 62, "question": "生产经营单位应当建立相应的机制，加强对安全生产责任制落实情况的(  )，保证安全生产责任制的落实", "options": {"A": "综合管理", "B": "监督考核", "C": "监督管理", "D": "综合监督管理"}, "answer": "B", "type": "choice"}, {"id": 63, "question": "《安全生产法》规定，矿山、金属冶炼、建筑施工、道路运输单位和危险物品的生产、经营、储存单位，应当设置安全生产管理机构或者配备专职安全生产管理人员。上述以外的其他生产经营单位，从业人员超过(  )人的，应当设置安全生产管理机构或者配备专职安全生产管理人员", "options": {"A": "100", "B": "400", "C": "300", "D": "200"}, "answer": "A", "type": "choice"}, {"id": 64, "question": "依据《安全生产法》的规定企业从业人员安全生产培训教育的费用由(  )承担", "options": {"A": "从业人员", "B": "安全培训机构", "C": "政府主管部门", "D": "生产经营单位"}, "answer": "D", "type": "choice"}, {"id": 65, "question": "场所以下哪些是消防篇中的重点问题？", "options": {"A": "按照消防技术标准未定期对消防器材进行点检", "B": "灭火器不能正常使用", "C": "以上都是"}, "answer": "C", "type": "choice"}, {"id": 66, "question": "《安全生产法》规定，生产经营单位的主要负责人和安全生产管理人员必须具备与本单位所从事的生产经营活动相应的(  )", "options": {"A": "安全作业培训", "B": "安全生产管理能力", "C": "安全生产知识", "D": "安全生产知识和管理能力"}, "answer": "D", "type": "choice"}, {"id": 67, "question": "依据《安全生产法》的规定，企业必须对安全设备进行(  )维护、保养", "options": {"A": "定期", "B": "周期性", "C": "经常性", "D": "一次性"}, "answer": "C", "type": "choice"}, {"id": 68, "question": "生产经营单位应当建立健全生产安全事故隐患排查治理制度，采取技术、(  )，及时发现并消除事故隐患", "options": {"A": "应急措施", "B": "救援措施", "C": "管理措施", "D": "应急预案"}, "answer": "C", "type": "choice"}, {"id": 69, "question": "《安全生产法》规定，因生产安全事故受到损害的从业人员，除依法享有工伤保险外，依照有关民事法律尚有获得赔偿的权利的，有权向(  )提出赔偿要求", "options": {"A": "本单位", "B": "安全生产监督管理部门", "C": "工伤保险经办机构", "D": "劳动和社会保障部门"}, "answer": "A", "type": "choice"}, {"id": 70, "question": "《安全生产法》规定，从业人员(  )了解其作业场所和工作岗位存在的危险因素、防范措施及事故应急措施", "options": {"A": "无权", "B": "经批准可以", "C": "特殊情况下有权", "D": "有权"}, "answer": "D", "type": "choice"}, {"id": 71, "question": "高处作业是指在距坠落高度基准面(  )及以上有可能坠落的高处进行的作业。", "options": {"A": "1m", "B": "2m", "C": "5m", "D": "10m"}, "answer": "B", "type": "choice"}, {"id": 72, "question": "(  )的作用是预防作业人员从高处坠落致伤害。", "options": {"A": "安全带", "B": "安全帽", "C": "安全鞋", "D": "软底鞋"}, "answer": "A", "type": "choice"}, {"id": 73, "question": "当遇到火灾时,要迅速向(  )逃生。", "options": {"A": "着火相反的方向", "B": "人员多的方向", "C": "安全出口的方向", "D": "楼顶方向"}, "answer": "C", "type": "choice"}, {"id": 74, "question": "一旦发现有人晕倒在有限空间或密闭容器内,下面最适合的急救方法是(  )。", "options": {"A": "第一时间跳下去，把中毒者背上来", "B": "腰间系上绳子，第一时间跳下去，把中毒者拉上来", "C": "佩戴防毒面具或空气呼吸器，在有人监护的情况下施救", "D": "报警"}, "answer": "C", "type": "choice"}, {"id": 75, "question": "在电缆沟、管道内长时间作业时,因通风不良、空间温度升高,易发生(  )。", "options": {"A": "缺氧窒息", "B": "硫化氢中毒", "C": "一氧化碳中毒", "D": "二氧化碳中毒"}, "answer": "A", "type": "choice"}, {"id": 76, "question": "企业从业人员的劳动防护用品应由(  )。", "options": {"A": "职工自行配置", "B": "企业发钱，员工购买", "C": "企业配发", "D": "企业工会发放"}, "answer": "C", "type": "choice"}, {"id": 77, "question": "下列哪类不属于特种劳动防护用品。(  )", "options": {"A": "安全帽", "B": "电绝缘鞋", "C": "安全带", "D": "普通工作服"}, "answer": "D", "type": "choice"}, {"id": 78, "question": "乙炔气瓶一般应在 40℃以下使用,当温度超过(  )时,应采取有效的降温措施。", "options": {"A": "40℃", "B": "50℃", "C": "60℃", "D": "65℃"}, "answer": "A", "type": "choice"}, {"id": 79, "question": "一旦要使用已卧放的乙炔气瓶,必须先直立静止(  )分钟后再使用。", "options": {"A": "10", "B": "15", "C": "20", "D": "30"}, "answer": "C", "type": "choice"}, {"id": 80, "question": "对于机械生产场所,一般人行通道宽度应大于(  )。", "options": {"A": "1.5m", "B": "1.2m", "C": "1m", "D": "0.8m"}, "answer": "C", "type": "choice"}, {"id": 81, "question": "闪点是指液体可以引起火灾危险的最低温度,液体闪点越低,它的火灾危险性(  )。", "options": {"A": "越小", "B": "不变", "C": "越大", "D": "降低"}, "answer": "C", "type": "choice"}, {"id": 82, "question": "生产性噪声对人体的危害首先是对(  )的损害,还可对全身其他系统或器官功能产生不同程度的危害。", "options": {"A": "神经系统", "B": "听觉器官", "C": "心血管系统", "D": "泌尿系统"}, "answer": "B", "type": "choice"}, {"id": 83, "question": "下列哪类未列入异常气象条件的职业危害因素。(  )", "options": {"A": "高温", "B": "强热辐射", "C": "低气压", "D": "高湿"}, "answer": "D", "type": "choice"}, {"id": 84, "question": "安全色的颜色“红、蓝、黄、绿”四种颜色分别代表(  )。", "options": {"A": "指令、提示、禁止、警告", "B": "禁止、指令、警告、提示", "C": "警告、指令、禁止、提示", "D": "指令、警告、禁止、提示"}, "answer": "B", "type": "choice"}, {"id": 85, "question": "徒手心肺复苏操作流程是(  )", "options": {"A": "胸外按压→开放气道→人工呼吸", "B": "开放气道→胸外按压→人工呼吸", "C": "人工呼吸→开放气道→胸外按压", "D": "开放气道→人工呼吸→胸外按压"}, "answer": "A", "type": "choice"}, {"id": 86, "question": "易燃易爆场所不能穿(  )", "options": {"A": "纯棉工作服", "B": "绝缘工作服", "C": "防静电工作服", "D": "化纤工作服"}, "answer": "D", "type": "choice"}, {"id": 87, "question": "以下哪个是典型隐患？", "options": {"A": "场所电气线路私拉乱接且未进行套管", "B": "电线绝缘外皮破损", "C": "以上都是"}, "answer": "C", "type": "choice"}, {"id": 88, "question": "《特种作业人员操作证》每(  )年复审一次。", "options": {"A": "1", "B": "2", "C": "3", "D": "4"}, "answer": "C", "type": "choice"}, {"id": 89, "question": "安全生产教育培训记录应当由(  )签名。", "options": {"A": "安全生产管理人员", "B": "从业人员本人", "C": "单位主要负责人", "D": "班组长"}, "answer": "B", "type": "choice"}, {"id": 90, "question": "养老机构未落实（）值班制度、未进行日常安全巡查检查或者对巡查检查发现的突出安全问题未予以整改，为重大事故隐患", "options": {"A": "12小时", "B": "24小时", "C": "48小时"}, "answer": "B", "type": "choice"}, {"id": 91, "question": "被困在火场时,下列求救方法错误的是(  )。", "options": {"A": "在窗口、阳台或屋顶处向外大声呼叫", "B": "白天可挥动鲜艳布条发出求救信号", "C": "呆在原地，大声哭泣", "D": "晚上可挥动手电筒发出求救信号"}, "answer": "C", "type": "choice"}, {"id": 92, "question": "职业健康检查费用由(  )承担。", "options": {"A": "劳动者", "B": "用人单位", "C": "劳动社会保障部门", "D": "安全生产监督管理部门"}, "answer": "B", "type": "choice"}, {"id": 93, "question": "用人单位应当建立、健全职业卫生档案和劳动者(  )档案", "options": {"A": "健康监护", "B": "工伤保险", "C": "职业病", "D": "人事档案"}, "answer": "A", "type": "choice"}, {"id": 94, "question": "(  )应当为劳动者创造符合国家职业卫生标准和卫生要求的工作环境和条件,并采取措施保障劳动者获得职业卫生保护。", "options": {"A": "各级工会组织", "B": "用人单位", "C": "各级政府", "D": "各级卫生部门"}, "answer": "B", "type": "choice"}, {"id": 95, "question": "被确诊患有职业病的职工,职业病诊断机构应发给其《职业病诊断证明书》,并享受国家规定的(  )。", "options": {"A": "医疗保险待遇", "B": "工伤保险待遇", "C": "商业保险待遇", "D": "工资福利待遇"}, "answer": "B", "type": "choice"}, {"id": 96, "question": "医疗机构使用的设备（）或者存在明显故障，未对其进行全面检查、消除事故隐患，继续使用的，为重大事故隐患", "options": {"A": "发生过事故", "B": "存在隐患", "C": "属于较高风险"}, "answer": "A", "type": "choice"}, {"id": 97, "question": "从业人员发现事故隐患或者其他不安全因素,应当(  )向现场安全生产管理人员或者本单位负责人报告;接到报告的人员应当及时予以处理。", "options": {"A": "在 1 小时内", "B": "在 2 小时内", "C": "立即", "D": "在 24 小时内"}, "answer": "C", "type": "choice"}, {"id": 98, "question": "生产经营单位的主要负责人未履行《安全生产法》规定的安全生产管理职责的,责令限期改正;处二万元以上(  )以下的罚款逾期未改正的,处五万元以上十万元以下的罚款,责令生产经营单位停产停业整顿。", "options": {"A": "五万元", "B": "十万元", "C": "十五万元", "D": "二十万元"}, "answer": "A", "type": "choice"}, {"id": 99, "question": "建筑场所的（）等不符合消防技术规范的", "options": {"A": "消防应急照明", "B": "疏散指示标志选型、照度、连续供电时间", "C": "以上都是"}, "answer": "C", "type": "choice"}, {"id": 100, "question": "儿童因鼻腔毛细血管破裂引起的鼻出血处理方法(  )", "options": {"A": "头后仰,让其自行停止", "B": "头后仰,轻拍额", "C": "头部前倾,捏住双侧鼻翼,向鼻中隔前下方压紧", "D": "以上都错误"}, "answer": "C", "type": "choice"}, {"id": 101, "question": "用灭火器灭火时,灭火器的喷射口应该对准火焰的(  )。", "options": {"A": "上部", "B": "中部", "C": "根部", "D": "外部"}, "answer": "C", "type": "choice"}, {"id": 102, "question": "消防通道(  )临时堆放货物。", "options": {"A": "不可以", "B": "可以", "C": "应该可以", "D": "特殊情况可以"}, "answer": "A", "type": "choice"}, {"id": 103, "question": "不属于安全生产标准化要素的是(  )。", "options": {"A": "安全生产投入", "B": "生产设备设施", "C": "作业安全", "D": "管理评审"}, "answer": "D", "type": "choice"}, {"id": 104, "question": "未制定符合本场所实际的（），或未组织应急演练，是消防领域重点问题", "options": {"A": "灭火和应急疏散预案", "B": "应急管理程序", "C": "应急演练方案"}, "answer": "A", "type": "choice"}, {"id": 105, "question": "根据《安全生产法》,从业人员对本单位安全生产工作提出(  )、检举、控告的,生产经营单位不得降低其工资、福利等待遇或者解除与其订立的劳动合同。", "options": {"A": "质疑", "B": "批评", "C": "罢工", "D": "投诉"}, "answer": "B", "type": "choice"}, {"id": 106, "question": "生产经营单位应当建立(  )，按照安全风险分级采取相应的管控措施", "options": {"A": "安全风险分级管控制度", "B": "风险隐患双重预防管控机制", "C": "隐患排查治理体系", "D": "风险动态管控机制"}, "answer": "A", "type": "choice"}, {"id": 107, "question": "生产经营单位进行(  )以及国务院应急管理部门会同国务院有关部门规定的其他危险作业，应当安排专门人员进行现场安全管理，确保操作规程的遵守和安全措施的落实", "options": {"A": "爆破、吊装、动土、动火", "B": "爆破、吊装、动火", "C": "爆破、吊装、动火、临时用电", "D": "吊装、动土、动火、高处作业"}, "answer": "C", "type": "choice"}];
+var ALL_TF = [{"id": 1, "question": "被责令整改的在用特种设备未完成整改，为特种设备严重事故隐患。", "answer": true, "type": "tf"}, {"id": 2, "question": "生产经营单位的安全生产管理人员应当恪尽职守，依法履行职责。", "answer": true, "type": "tf"}, {"id": 3, "question": "电梯使用单位可以委托不具备资质的单位承担电梯维护保养工作。", "answer": false, "type": "tf"}, {"id": 4, "question": "特种设备或者其主要部件不符合安全技术规范，包括安全附件、安全保护装置等缺少、失效或失灵，为特种设备严重事故隐患。", "answer": true, "type": "tf"}, {"id": 5, "question": "依据《安全生产法》的规定,安全生产工作坚持安全第一、预防为主的方针。", "answer": false, "type": "tf"}, {"id": 6, "question": "生产经营单位的负责人对本单位的安全生产工作全面负责，但可以通过内部工作分工，确定其只部分负责。", "answer": false, "type": "tf"}, {"id": 7, "question": "生产经营单位使用被派遣劳动者的，不必对被派遣劳动者进行岗位安全操作规程和安全操作技能的教育和培训。", "answer": false, "type": "tf"}, {"id": 8, "question": "国家鼓励和支持安全生产科学技术和安全生产先进技术的推广应用，提高安全生产水平。", "answer": true, "type": "tf"}, {"id": 9, "question": "冶金企业会议室、活动室、休息室、操作室、交接班室、更衣室（含澡堂）等6类人员聚集场所，以及钢铁水罐冷（热）修工位可以设置在铁水、钢水、液渣吊运跨的地坪区域内。", "answer": false, "type": "tf"}, {"id": 10, "question": "特种作业人员未按照规定经专门的安全作业培训，未取得相应资格，上岗作业导致事故的，应追究生产经营单位有关人员的责任。", "answer": true, "type": "tf"}, {"id": 11, "question": "生产经营单位必须依法参加工伤保险，为从业人员缴纳保险费。", "answer": true, "type": "tf"}, {"id": 12, "question": "冶金企业炼钢连铸流程需设置事故钢水罐（坑、槽）。", "answer": true, "type": "tf"}, {"id": 13, "question": "组织或者参与本单位安全生产教育和培训，是生产经营单位安全生产管理机构以及安全生产管理人员的工作职责。", "answer": true, "type": "tf"}, {"id": 14, "question": "生产安全事故伤亡依法应承担的责任，但从业人员有违章作业情形的除外。", "answer": false, "type": "tf"}, {"id": 15, "question": "生产经营单位的从业人员是指该单位从事生产经营活动各项工作的所有人员，包括管理人员、技术人员和各岗位的工人，但不包括临时聘用的人员。", "answer": false, "type": "tf"}, {"id": 16, "question": "生产经营单位为从业人员提供劳动防护用品时，可根据情况采用货币或其他物品替代。", "answer": false, "type": "tf"}, {"id": 17, "question": "转炉、电弧炉、AOD炉、LF炉、RH炉、VOD炉等炼钢炉的水冷元件需设置出水温度、进出水流量差等监测报警装置。", "answer": true, "type": "tf"}, {"id": 18, "question": "为安全生产提供技术、管理服务的中介机构必须是依法组建成立的，具备国家规定的资质条件，对其出具的安全评价、认证、检测、检验结果的准确性、公正性负法律责任。", "answer": true, "type": "tf"}, {"id": 19, "question": "从业人员享有批评、检举控告权和拒绝违章指挥、强令冒险作业的权利。生产经营单位不得因从业人员行使上述权利而对其进行打击报复，如：降低工资、降低福利待遇和解除劳动合同等。", "answer": true, "type": "tf"}, {"id": 20, "question": "有色企业会议室、活动室、休息室、操作室、交接班室、更衣室（含澡堂）等6类人员聚集场所可设置在熔融金属吊运跨的地坪区域内。", "answer": false, "type": "tf"}, {"id": 21, "question": "从业人员有权对本单位安全生产工作中存在的问题提出批评、检举、控告。", "answer": true, "type": "tf"}, {"id": 22, "question": "劳动防护用品不同于一般的商品，直接涉及到劳动者的生命安全和身体健康，故要求其必须符合国家标准或者行业标准。", "answer": true, "type": "tf"}, {"id": 23, "question": "生产经营单位使用被派遣劳动者的，可以与被派遣劳动者约定是否享有安全生产方面的权利、履行安全生产方面的义务。", "answer": false, "type": "tf"}, {"id": 24, "question": "有色企业、有色以外的工贸企业中存在深井铸造工艺的，熔融金属铸造环节未设置紧急排放和应急储存设施的（倾动式熔炼炉、倾动式保温炉、倾动式熔保一体炉、带保温炉的固定式熔炼炉除外），为重大事故隐患。", "answer": true, "type": "tf"}, {"id": 25, "question": "予以关闭的行政处罚由负有安全生产监督管理职责的部门报请县级以上人民政府按照国务院规定的权限决定。", "answer": true, "type": "tf"}, {"id": 26, "question": "铝加工深井铸造工艺的倾动式浇铸炉流槽与模盘（分配流槽）入口连接处无需设置快速切断阀（断开装置）。", "answer": false, "type": "tf"}, {"id": 27, "question": "生产经营单位不得以任何形式与从业人员订立协议，免除或者减轻其对从业人员因生产安全事故伤亡依法应承担的责任，但从业人员有违章作业情形的除外。", "answer": false, "type": "tf"}, {"id": 28, "question": "《安全生产法》规定，生产经营单位对安全生产监督检查人员的安全检查，应当予以配合，不得拒绝、阻挠。", "answer": true, "type": "tf"}, {"id": 29, "question": "负有安全生产监督管理职责的部门对检查中发现的事故隐患，应当责令立即排除。", "answer": true, "type": "tf"}, {"id": 30, "question": "使用煤气（天然气）并强制送风的燃烧装置的燃气总管需设置压力监测报警装置，或者监测报警装置需与紧急自动切断装置联锁。", "answer": true, "type": "tf"}, {"id": 31, "question": "党和国家的安全生产方针政策、法律法规，可以通过各项安全生产规章制度和宣传教育等形式具体落实到基层，落实到每个职工。", "answer": true, "type": "tf"}, {"id": 32, "question": "发生生产安全事故，为一般事故的，处十万元以上二十万元以下的罚款。", "answer": false, "type": "tf"}, {"id": 33, "question": "日用玻璃、陶瓷制造企业采用预混燃烧方式的燃气窑炉（热发生炉煤气窑炉除外）的燃气总管需设置管道压力监测报警装置。", "answer": true, "type": "tf"}, {"id": 34, "question": "国家对严重危及生产安全的工艺、设备实行更换维修制度。", "answer": false, "type": "tf"}, {"id": 35, "question": "工会不能对建设项目的安全设施和主体工程同时设计、同时施工、同时投入生产和使用进行监督。", "answer": false, "type": "tf"}, {"id": 36, "question": "纸浆制造、造纸企业可以使用蒸气、明火直接加热钢瓶汽化液氯。", "answer": false, "type": "tf"}, {"id": 37, "question": "生产、经营、储存、使用危险物品的车间、仓库可以与员工宿舍在同一座建筑物内，但应与员工宿舍保持一定安全距离。", "answer": false, "type": "tf"}, {"id": 38, "question": "食品制造企业烘制、油炸设备需设置防过热自动切断装置。", "answer": true, "type": "tf"}, {"id": 39, "question": "生产经营单位不得因安全生产管理人员依法履行职责而降低其工资、福利等待遇或者解除与其订立的劳动合同。", "answer": true, "type": "tf"}, {"id": 40, "question": "重大事故隐患与重大危险源是引发重大事故的源头，所以两者的概念是等同的。", "answer": false, "type": "tf"}, {"id": 41, "question": "依照《安全生产法》的规定，从业人员有权了解作业场所和工作岗位存在的危险因素，生产经营单位应当如实告之，不得隐瞒和欺骗。", "answer": true, "type": "tf"}, {"id": 42, "question": "劳务派遣单位不用对被派遣劳动者进行安全生产教育和培训，而由生产经营单位培训即可。", "answer": false, "type": "tf"}, {"id": 43, "question": "进入筒型储库、焙烧窑、预热器旋风筒、分解炉、竖炉、篦冷机、磨机、破碎机前，需对可能意外启动的设备和涌入的物料、高温气体、有毒有害气体等采取隔离措施。(  )", "answer": true, "type": "tf"}, {"id": 44, "question": "粉尘爆炸不太可能发生破坏性更大的二次爆炸。", "answer": false, "type": "tf"}, {"id": 45, "question": "家用电器发生火灾，在没有灭火器的情况下可以用水扑救。", "answer": false, "type": "tf"}, {"id": 46, "question": "筒型储库人工清库作业需落实清库方案中防止高处坠落、坍塌等安全措施。", "answer": true, "type": "tf"}, {"id": 47, "question": "餐饮等行业的生产经营单位使用燃气的，应当安装可燃气体报警装置，并保障其正常使用。", "answer": true, "type": "tf"}, {"id": 48, "question": "“当心火灾”、“当心烫伤”都属于警告标志。", "answer": true, "type": "tf"}, {"id": 49, "question": "《职业病危害因素分类目录》中，将高温、低温划归为职业病危害因素。", "answer": true, "type": "tf"}, {"id": 50, "question": "配备和更新现场作业人员的安全防护用品支出可列入企业安全生产费用。", "answer": true, "type": "tf"}, {"id": 51, "question": "依据《生产经营单位安全培训规定》，生产经营单位安排从业人员进行安全培训期间，不必支付工资。", "answer": false, "type": "tf"}, {"id": 52, "question": "新建项目安全评价费用属于安全生产费用范畴。", "answer": false, "type": "tf"}, {"id": 53, "question": "建材企业电熔制品电炉的水冷设备失效，是重大隐患。", "answer": true, "type": "tf"}, {"id": 54, "question": "“三场所三企业”是指有限空间作业场所、涉及可燃爆粉尘作业场所、喷涂作业场所、船舶修造企业、涉氨制冷企业和金属冶炼企业。", "answer": true, "type": "tf"}, {"id": 55, "question": "患职业病的应当认定为工伤。", "answer": true, "type": "tf"}, {"id": 56, "question": "在抢险救灾等维护国家利益、公共利益活动中受到伤害的，应视同为工伤。", "answer": true, "type": "tf"}, {"id": 57, "question": "企业安全生产检查重点应该是危险性大、容易发生事故、事故危害大的生产系统、部位、装置、设备。", "answer": true, "type": "tf"}, {"id": 58, "question": "《职业病防治法》规定，用人单位必须为劳动者提供个人使用的职业病防护用品。", "answer": true, "type": "tf"}, {"id": 59, "question": "用人单位若来不及采购劳动防护用品，应以货币形式替代发给员工。", "answer": false, "type": "tf"}, {"id": 60, "question": "距离动火点 5 米内不应排放可燃气体。", "answer": false, "type": "tf"}, {"id": 61, "question": "遇节假日或其他特殊情况时，动火作业应升级管理。", "answer": true, "type": "tf"}, {"id": 62, "question": "《消防法》规定，住宅区的物业服务企业应当对管理区域内的共用消防设施进行维护管理，提供消防安全防范服务。", "answer": true, "type": "tf"}, {"id": 63, "question": "铝镁等金属粉尘、木质粉尘的干式除尘系统需要设置锁气卸灰装置。", "answer": true, "type": "tf"}, {"id": 64, "question": "除尘器、收尘仓等划分为20区的粉尘爆炸危险场所电气设备需符合防爆要求。", "answer": true, "type": "tf"}, {"id": 65, "question": "《刑法修正案（十一）》规定，强令他人违章冒险作业，或者明知存在重大事故隐患而不排除，仍冒险组织作业，因而发生重大伤亡事故或者造成其他严重后果的，处五年以下有期徒刑或者拘役；情节特别恶劣的，处五年以上有期徒刑。", "answer": true, "type": "tf"}, {"id": 66, "question": "《刑法》规定，在安全事故发生后，负有报告职责的人员不报或者谎报事故情况，贻误事故抢救，情节严重的，处三年以下有期徒刑或者拘役；情节特别严重的，处三年以上七年以下有期徒刑。", "answer": true, "type": "tf"}, {"id": 67, "question": "除尘系统采用重力沉降室除尘，或者采用干式巷道式构筑物作为除尘风道。", "answer": false, "type": "tf"}, {"id": 68, "question": "《劳动法》规定，劳动合同必须具备以下条款：劳动合同期限、工作内容、劳动保护和劳动条件、福利待遇、劳动报酬等。", "answer": false, "type": "tf"}, {"id": 69, "question": "《劳动法》规定，国家实行劳动者每日工作时间不超过八小时、平均每周工作时间不超过四十四小时的工时制度。", "answer": true, "type": "tf"}, {"id": 70, "question": "《劳动法》规定，劳动者拒绝用人单位管理人员违章指挥、强令冒险作业的，不视为违反劳动合同。", "answer": true, "type": "tf"}, {"id": 71, "question": "非水性油漆喷涂作业场所内部电器设施无需采用防爆型。", "answer": false, "type": "tf"}, {"id": 72, "question": "依据《生产经营单位安全培训规定》，生产经营单位应建立健全从业人员安全培训档案，详细、准确记录培训考核情况。", "answer": true, "type": "tf"}, {"id": 73, "question": "依据《安全生产事故隐患排查治理暂行规定》，安全生产事故隐患是指生产经营单位违反安全生产法律、法规、规章、标准、规程和安全生产管理制度的规定,或者因其他因素在生产经营活动中存在可能导致事故发生的物的危险状态、人的不安全行为和环境上的缺陷。", "answer": false, "type": "tf"}, {"id": 74, "question": "易燃可燃液体、可燃气体储罐（区）需按国家工程建设消防技术标准的规定设置固定灭火、冷却、可燃气体浓度报警、火灾报警设施。", "answer": true, "type": "tf"}, {"id": 75, "question": "甲、乙类生产场所和仓库可设置在建筑的地下室或半地下室。", "answer": false, "type": "tf"}, {"id": 76, "question": "依据《安全生产事故隐患排查治理暂行规定》，生产经营单位应当保证事故隐患排查治理所需的资金，建立资金使用专项制度。", "answer": true, "type": "tf"}, {"id": 77, "question": "依据《安全生产事故隐患排查治理暂行规定》，生产经营单位对承包、承租单位的事故隐患排查治理负有统一协调和监督管理的职责。", "answer": true, "type": "tf"}, {"id": 78, "question": "经营易燃易爆危险品的场所可与人员密集场所设置在同一建筑物内。", "answer": false, "type": "tf"}, {"id": 79, "question": "《行政处罚法》规定，法律可以设定各种行政处罚。限制人身自由的行政处罚，只能由法律设定。", "answer": true, "type": "tf"}, {"id": 80, "question": "《行政处罚法》规定，地方性法规可以设定除限制人身自由、吊销企业营业执照以外的行政处罚。", "answer": true, "type": "tf"}, {"id": 81, "question": "《行政处罚法》规定，对当事人的同一个违法行为，可以给予两次以上罚款的行政处罚。", "answer": false, "type": "tf"}, {"id": 82, "question": "安全生产工作应当以人为本，坚持人民至上、生命至上，把保护人民生命安全摆在首位，树牢安全发展理念，坚持安全第一、预防为主、综合治理的方针，从源头上防范化解重大安全风险。", "answer": true, "type": "tf"}, {"id": 83, "question": "推进安全生产标准化建设，进一步明确了企业安全生产工作干什么和怎么干的问题，能够更好地引导企业落实安全生产主体责任，建立安全生产长效机制。", "answer": true, "type": "tf"}, {"id": 84, "question": "生产经营单位的安全生产管理人员具有组织建立并落实安全风险分级管控和隐患排查治理双重预防工作机制，督促、检查本单位的安全生产工作，及时消除生产安全事故隐患的职责。", "answer": false, "type": "tf"}, {"id": 85, "question": "生产经营单位对严重危及生产安全的工艺、设备要立即维修，再投入使用。", "answer": false, "type": "tf"}, {"id": 86, "question": "氧气、乙炔等气瓶可以倒地放置。", "answer": false, "type": "tf"}, {"id": 87, "question": "氧气、乙炔等气瓶需要有防倾覆措施。", "answer": true, "type": "tf"}, {"id": 88, "question": "纺织、竹木等涉及可燃物较多的场所内可以存在作业人员抽烟现象。", "answer": false, "type": "tf"}, {"id": 89, "question": "在人员密集场所不可违反消防安全规定使用、储存或销售易燃易爆危险品。", "answer": true, "type": "tf"}, {"id": 90, "question": "其他工贸企业仓库内需分区分类储存危险化学品，不可超量、超品种储存危险化学品，不可将相互禁配物质混放混存。", "answer": true, "type": "tf"}];
+
+var CULTURE_CHOICE = [{"id":1,"question":"五四新文化运动的核心口号是( )​","options":{"A":"民主与科学","B":"自由与平等","C":"变法与图强","D":"反帝与反封建"},"answer":"A","type":"choice","bank":"现代文学"},{"id":2,"question":"《荷花淀》的作者是( )","options":{"A":"赵玉林","B":"郭全海","C":"白玉山","D":"孙犁"},"answer":"D","type":"choice","bank":"现代文学"},{"id":3,"question":"闻一多“三美”理论不包括( )","options":{"A":"音乐美","B":"绘画美","C":"建筑美","D":"意境美"},"answer":"D","type":"choice","bank":"现代文学"},{"id":4,"question":"萧红《生死场》出版时，为该作品作序的是( )","options":{"A":"鲁迅","B":"胡风","C":"茅盾","D":"巴金"},"answer":"A","type":"choice","bank":"现代文学"},{"id":5,"question":"柳亚子、陈去病等创办的文学社团是( )","options":{"A":"南社","B":"春柳社","C":"创造社","D":"文学研究会"},"answer":"A","type":"choice","bank":"现代文学"},{"id":6,"question":"五四时期“小诗”流行的主要外来影响是( )","options":{"A":"日本俳句","B":"泰戈尔诗歌","C":"法国象征诗","D":"英国浪漫诗"},"answer":"B","type":"choice","bank":"现代文学"},{"id":7,"question":"五四时期“自叙传”抒情小说的开创者是( )","options":{"A":"郁达夫","B":"郭沫若","C":"庐隐","D":"张资平"},"answer":"A","type":"choice","bank":"现代文学"},{"id":8,"question":"下列哪部作品被视为“谴责小说”的开山之作?","options":{"A":"《官场现形记》","B":"《二十年目睹之怪现状》","C":"《老残游记》","D":"《孽海花》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":9,"question":"下面人物形象中，( )是张爱玲在作品中塑造的。","options":{"A":"方鸿渐","B":"蘩漪","C":"曹七巧","D":"田亚梅"},"answer":"C","type":"choice","bank":"现代文学"},{"id":10,"question":"鲁迅创作的第一篇白话小说，同时也是他“呐喊”的第一声的是( )","options":{"A":"《狂人日记》","B":"《阿Q正传》","C":"《在酒楼上》","D":"《药》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":11,"question":"1940年代的戏剧《屈原》是( )的作品","options":{"A":"田汉","B":"夏衍","C":"郭沫若","D":"洪深"},"answer":"C","type":"choice","bank":"现代文学"},{"id":12,"question":"《边城》中翠翠等待的人是( )","options":{"A":"天保","B":"傩送","C":"顺顺","D":"杨马兵"},"answer":"B","type":"choice","bank":"现代文学"},{"id":13,"question":"清末民初，用文言文翻译了大量外国小说的是( )","options":{"A":"胡适","B":"俞平伯","C":"林纾","D":"沈尹默"},"answer":"C","type":"choice","bank":"现代文学"},{"id":14,"question":"被誉为“新感觉派圣手”的作家是( )","options":{"A":"施蛰存","B":"刘呐鸥","C":"穆时英","D":"戴望舒"},"answer":"C","type":"choice","bank":"现代文学"},{"id":15,"question":"“我把月来吞了，我把日来吞了”两句出自郭沫若的诗( )","options":{"A":"《地球，我的母亲》","B":"《女神》","C":"《凤凰涅槃》","D":"《天狗》"},"answer":"D","type":"choice","bank":"现代文学"},{"id":16,"question":"小说《断鸿零雁记》的作者是( )","options":{"A":"丰子恺","B":"苏曼殊","C":"张恨水","D":"叶圣陶"},"answer":"B","type":"choice","bank":"现代文学"},{"id":17,"question":"1920年代，我国象征派诗人的代表诗人是( )","options":{"A":"闻一多","B":"蒋光慈","C":"李金发","D":"汪静之"},"answer":"C","type":"choice","bank":"现代文学"},{"id":18,"question":"沈从文的散文集是( )","options":{"A":"《湘行散记》","B":"《从文自传》","C":"《湘西》","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":19,"question":"毛泽东《在延安文艺座谈会上的讲话》发表于:","options":{"A":"1940年","B":"1942年","C":"1943年","D":"1945年"},"answer":"B","type":"choice","bank":"现代文学"},{"id":20,"question":"《寒夜》的悲剧根源是( )","options":{"A":"个人性格缺陷","B":"社会黑暗压迫","C":"战争破坏","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":21,"question":"下列哪一位不属于五四时期“白话诗”的早期实践者?​","options":{"A":"胡适","B":"刘半农","C":"沈尹默","D":"张恨水"},"answer":"D","type":"choice","bank":"现代文学"},{"id":22,"question":"巴金的“激流三部曲”不包括( )","options":{"A":"《家》","B":"《春》","C":"《秋》","D":"《雾》"},"answer":"D","type":"choice","bank":"现代文学"},{"id":23,"question":"《雷雨》中“最雷雨”性格的人物是( )","options":{"A":"繁漪","B":"周萍","C":"四凤","D":"侍萍"},"answer":"A","type":"choice","bank":"现代文学"},{"id":24,"question":"戴望舒“雨巷诗人”称号来自( )","options":{"A":"《雨巷》","B":"《我的记忆》","C":"《望舒草》","D":"《灾难的岁月》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":25,"question":"下列哪位不属于《新青年》主要撰稿人?","options":{"A":"胡适","B":"陈独秀","C":"林纾","D":"鲁迅"},"answer":"C","type":"choice","bank":"现代文学"},{"id":26,"question":"吴趼人《二十年目睹之怪现状》的叙述者是( )","options":{"A":"九死一生","B":"苟才","C":"吴继之","D":"文述农"},"answer":"A","type":"choice","bank":"现代文学"},{"id":27,"question":"《寒夜》的背景是( )","options":{"A":"抗战时期的重庆","B":"抗战时期的上海","C":"抗战时期的昆明","D":"抗战时期的桂林"},"answer":"A","type":"choice","bank":"现代文学"},{"id":28,"question":"赵树理的代表作《小二黑结婚》中代表封建迷信的人物是( )","options":{"A":"二诸葛和三仙姑","B":"小二黑和小芹","C":"金旺和兴旺","D":"区长和村长"},"answer":"A","type":"choice","bank":"现代文学"},{"id":29,"question":"《小二黑结婚》的结局是( )","options":{"A":"悲剧","B":"团圆","C":"开放","D":"死亡"},"answer":"B","type":"choice","bank":"现代文学"},{"id":30,"question":"巴金的《激流三部曲》中成就最高、影响最大的一部小说是( )","options":{"A":"《家》","B":"《春》","C":"《秋》","D":"《雾》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":31,"question":"艾青诗歌的核心意象是( )","options":{"A":"土地与太阳","B":"河流与山脉","C":"烽火与硝烟","D":"人民与战士"},"answer":"A","type":"choice","bank":"现代文学"},{"id":32,"question":"《四世同堂》的故事发生在( )","options":{"A":"北京","B":"上海","C":"重庆","D":"南京"},"answer":"A","type":"choice","bank":"现代文学"},{"id":33,"question":"《围城》中“围城”的喻意是( )","options":{"A":"婚姻","B":"职业","C":"人生处境","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":34,"question":"近代最早提出“我手写我口，古岂能拘牵”的诗人是( )","options":{"A":"黄遵宪","B":"梁启超","C":"康有为","D":"丘逢甲"},"answer":"A","type":"choice","bank":"现代文学"},{"id":35,"question":"下列哪部作品属于“七月派”小说?","options":{"A":"丘东平《一个连长的战斗遭遇》","B":"路翎《财主底儿女们》","C":"彭柏山《任务》","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":36,"question":"子君是鲁迅创作的( )中的人物形象","options":{"A":"《秋夜》","B":"《伤逝》","C":"《故乡》","D":"《朝花夕拾》"},"answer":"B","type":"choice","bank":"现代文学"},{"id":37,"question":"李金发引入中国的诗歌流派是( )","options":{"A":"象征主义","B":"未来主义","C":"意象主义","D":"表现主义"},"answer":"A","type":"choice","bank":"现代文学"},{"id":38,"question":"《祝福》中的女主人公是( )","options":{"A":"祥林嫂","B":"单四嫂子","C":"子君","D":"爱姑"},"answer":"A","type":"choice","bank":"现代文学"},{"id":39,"question":"五四新诗形式上最重要的突破是( )","options":{"A":"格律化","B":"自由体","C":"民歌体","D":"阶梯式"},"answer":"B","type":"choice","bank":"现代文学"},{"id":40,"question":"提出文学领域的“三大革命”主张的是( )","options":{"A":"胡适","B":"周作人","C":"刘半农","D":"陈独秀"},"answer":"D","type":"choice","bank":"现代文学"},{"id":41,"question":"“文学革命”口号最早由谁明确提出?","options":{"A":"胡适","B":"陈独秀","C":"钱玄同","D":"刘半农"},"answer":"B","type":"choice","bank":"现代文学"},{"id":42,"question":"《子夜》中金融买办资本家的代表是( )","options":{"A":"赵伯韬","B":"杜竹斋","C":"冯云卿","D":"周仲伟"},"answer":"A","type":"choice","bank":"现代文学"},{"id":43,"question":"老舍的短篇小说《月牙儿》写的是( )","options":{"A":"妓女生活","B":"车夫生活","C":"农民生活","D":"知识分子生活"},"answer":"A","type":"choice","bank":"现代文学"},{"id":44,"question":"林纾翻译的外国小说多来自( )","options":{"A":"英国","B":"法国","C":"俄国","D":"日本"},"answer":"A","type":"choice","bank":"现代文学"},{"id":45,"question":"曹禺的原名是( )","options":{"A":"万家宝","B":"沈德鸿","C":"李尧棠","D":"舒庆春"},"answer":"A","type":"choice","bank":"现代文学"},{"id":46,"question":"冯至诗集《十四行集》创作于( )","options":{"A":"北平","B":"上海","C":"昆明","D":"延安"},"answer":"C","type":"choice","bank":"现代文学"},{"id":47,"question":"创造社的主要艺术倾向是( )","options":{"A":"现实主义","B":"浪漫主义","C":"古典主义","D":"象征主义"},"answer":"B","type":"choice","bank":"现代文学"},{"id":48,"question":"郭沫若历史剧《屈原》中著名的独白是( )","options":{"A":"《雷电颂》","B":"《天问》","C":"《橘颂》","D":"《国殇》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":49,"question":"下列哪部不是《蚀》三部曲?","options":{"A":"《幻灭》","B":"《动摇》","C":"《追求》","D":"《灭亡》"},"answer":"D","type":"choice","bank":"现代文学"},{"id":50,"question":"提出发动小说界革命的是( )","options":{"A":"柳亚子","B":"梁启超","C":"王国维","D":"胡适"},"answer":"B","type":"choice","bank":"现代文学"},{"id":51,"question":"下列哪位作家的创作体现了“七月派”的“主观战斗精神”?","options":{"A":"路翎","B":"丘东平","C":"彭柏山","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":52,"question":"下列哪部是废名的小说?","options":{"A":"《竹林的故事》","B":"《桥》","C":"《枣》","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":53,"question":"下面哪位不是南社的发起人?","options":{"A":"梁启超","B":"柳亚子","C":"陈去病","D":"高旭"},"answer":"A","type":"choice","bank":"现代文学"},{"id":54,"question":"茅盾的原名是( )","options":{"A":"沈德鸿","B":"周树人","C":"舒庆春","D":"李尧棠"},"answer":"A","type":"choice","bank":"现代文学"},{"id":55,"question":"新文学运动中“双簧信”事件的参与者是( )","options":{"A":"钱玄同与刘半农","B":"胡适与陈独秀","C":"鲁迅与周作人","D":"傅斯年与罗家伦"},"answer":"A","type":"choice","bank":"现代文学"},{"id":56,"question":"朱自清散文《背影》的写作背景是( )","options":{"A":"祖母去世","B":"父亲失业","C":"母亲病重","D":"兄弟分别"},"answer":"B","type":"choice","bank":"现代文学"},{"id":57,"question":"“白话文学之为中国文学之正宗”出自( )","options":{"A":"《文学改良刍议》","B":"《文学革命论》","C":"《建设的文学革命论》","D":"《人的文学》"},"answer":"C","type":"choice","bank":"现代文学"},{"id":58,"question":"小说《边城》是( )的作品。","options":{"A":"郭沫若","B":"郁达夫","C":"沈从文","D":"赵树理"},"answer":"C","type":"choice","bank":"现代文学"},{"id":59,"question":"李季的《王贵与李香香》采用的形式是( )","options":{"A":"信天游","B":"自由体","C":"格律体","D":"楼梯式"},"answer":"A","type":"choice","bank":"现代文学"},{"id":60,"question":"鲁迅小说《药》的结尾出现的意象是( )","options":{"A":"花环","B":"乌鸦","C":"坟墓","D":"馒头"},"answer":"A","type":"choice","bank":"现代文学"},{"id":61,"question":"闻一多提出的诗歌理论是( )","options":{"A":"三美理论","B":"纯诗理论","C":"主观战斗精神","D":"现实主义"},"answer":"A","type":"choice","bank":"现代文学"},{"id":62,"question":"孙犁《荷花淀》中水生嫂的丈夫参加的是( )","options":{"A":"八路军","B":"新四军","C":"游击队","D":"县大队"},"answer":"D","type":"choice","bank":"现代文学"},{"id":63,"question":"《阿Q正传》中阿Q的“精神胜利法”不包括( )","options":{"A":"儿子打老子","B":"自轻自贱","C":"忘却痛苦","D":"实际反抗"},"answer":"D","type":"choice","bank":"现代文学"},{"id":64,"question":"下列哪部作品不是茅盾的“农村三部曲”?","options":{"A":"《春蚕》","B":"《秋收》","C":"《残冬》","D":"《林家铺子》"},"answer":"D","type":"choice","bank":"现代文学"},{"id":65,"question":"1921年7月，创造社成立于( )","options":{"A":"北京","B":"上海","C":"广州","D":"东京"},"answer":"D","type":"choice","bank":"现代文学"},{"id":66,"question":"“京派”与“海派”的本质区别在于( )","options":{"A":"政治立场","B":"文学观念","C":"地域文化","D":"审美趣味"},"answer":"B","type":"choice","bank":"现代文学"},{"id":67,"question":"老舍《四世同堂》分为三部，不包括( )","options":{"A":"《惶惑》","B":"《偷生》","C":"《饥荒》","D":"《挣扎》"},"answer":"D","type":"choice","bank":"现代文学"},{"id":68,"question":"东北作家群不包括( )","options":{"A":"萧红","B":"萧军","C":"端木蕻良","D":"丁玲"},"answer":"D","type":"choice","bank":"现代文学"},{"id":69,"question":"曹禺的《雷雨》中的封建大家长叫( )","options":{"A":"周冲","B":"周萍","C":"周朴园","D":"鲁大海"},"answer":"C","type":"choice","bank":"现代文学"},{"id":70,"question":"提出文学改良应从“八事”入手的是( )","options":{"A":"陈独秀","B":"胡适","C":"刘半农","D":"钱玄同"},"answer":"B","type":"choice","bank":"现代文学"},{"id":71,"question":"巴金的“爱情三部曲”是( )","options":{"A":"《雾》《雨》《电》","B":"《家》《春》《秋》","C":"《灭亡》《新生》《死去的太阳》","D":"《寒夜》《憩园》《第四病室》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":72,"question":"吴荪甫是哪个作品中的人物?","options":{"A":"《蚀》","B":"《虹》","C":"《子夜》","D":"《腐蚀》"},"answer":"C","type":"choice","bank":"现代文学"},{"id":73,"question":"虎妞是哪部作品中的人物?","options":{"A":"《骆驼祥子》","B":"《四世同堂》","C":"《离婚》","D":"《月牙儿》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":74,"question":"《家》中觉慧最后( )","options":{"A":"离家出走","B":"继承家业","C":"自杀","D":"结婚"},"answer":"A","type":"choice","bank":"现代文学"},{"id":75,"question":"钱钟书《围城》中方鸿渐最后娶了谁?","options":{"A":"苏文纨","B":"唐晓芙","C":"孙柔嘉","D":"鲍小姐"},"answer":"C","type":"choice","bank":"现代文学"},{"id":76,"question":"冰心“爱的哲学”不包括( )","options":{"A":"母爱","B":"自然爱","C":"情爱","D":"童真爱"},"answer":"C","type":"choice","bank":"现代文学"},{"id":77,"question":"《雷雨》中四凤是周萍的( )","options":{"A":"妹妹","B":"情人","C":"仆人","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":78,"question":"《金锁记》中曹七巧毒害的是( )","options":{"A":"丈夫","B":"小叔","C":"儿女","D":"自己"},"answer":"C","type":"choice","bank":"现代文学"},{"id":79,"question":"冯至被鲁迅称为( )","options":{"A":"中国最杰出的抒情诗人","B":"新诗第一人","C":"诗歌革命先驱","D":"东方歌德"},"answer":"A","type":"choice","bank":"现代文学"},{"id":80,"question":"中国现代文学史上第一篇白话小说是( )","options":{"A":"《狂人日记》","B":"《孔乙己》","C":"《药》","D":"《阿Q正传》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":81,"question":"下列哪个社团主张“为人生而艺术”?","options":{"A":"创造社","B":"文学研究会","C":"新月社","D":"语丝社"},"answer":"B","type":"choice","bank":"现代文学"},{"id":82,"question":"茅盾获得斯大林文学奖的作品是( )","options":{"A":"《子夜》","B":"《腐蚀》","C":"《霜叶红似二月花》","D":"未获得"},"answer":"D","type":"choice","bank":"现代文学"},{"id":83,"question":"《边城》的故事发生在( )","options":{"A":"湘西茶峒","B":"四川成都","C":"云南昆明","D":"广西桂林"},"answer":"A","type":"choice","bank":"现代文学"},{"id":84,"question":"艾青的成名作是( )","options":{"A":"《大堰河——我的保姆》","B":"《北方》","C":"《向太阳》","D":"《火把》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":85,"question":"林纾翻译的外国小说中影响最大的是( )","options":{"A":"《巴黎茶花女遗事》","B":"《黑奴吁天录》","C":"《块肉余生述》","D":"《撒克逊劫后英雄略》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":86,"question":"曹禺的第一部话剧是( )","options":{"A":"《雷雨》","B":"《日出》","C":"《原野》","D":"《北京人》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":87,"question":"张爱玲《金锁记》的女主人公是( )","options":{"A":"曹七巧","B":"葛薇龙","C":"白流苏","D":"王娇蕊"},"answer":"A","type":"choice","bank":"现代文学"},{"id":88,"question":"确立了独幕喜剧在中国现代喜剧发展史上的地位，并深刻地影响着一大批后来的喜剧作家的是( )","options":{"A":"田汉","B":"郭沫若","C":"洪深","D":"丁西林"},"answer":"D","type":"choice","bank":"现代文学"},{"id":89,"question":"施蛰存心理分析小说的代表作是( )","options":{"A":"《将军底头》","B":"《梅雨之夕》","C":"《巴黎大戏院》","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":90,"question":"《伤逝》是哪本小说集的作品?","options":{"A":"《呐喊》","B":"《彷徨》","C":"《故事新编》","D":"《朝花夕拾》"},"answer":"B","type":"choice","bank":"现代文学"},{"id":91,"question":"“新月诗派”的理论奠基人是( )","options":{"A":"徐志摩","B":"闻一多","C":"胡适","D":"朱湘"},"answer":"B","type":"choice","bank":"现代文学"},{"id":92,"question":"下列哪位不是“新感觉派”作家?","options":{"A":"施蛰存","B":"穆时英","C":"刘呐鸥","D":"叶灵凤"},"answer":"D","type":"choice","bank":"现代文学"},{"id":93,"question":"创造社前期的创作倾向主要是( )","options":{"A":"浪漫主义","B":"现实主义","C":"古典主义","D":"自然主义"},"answer":"A","type":"choice","bank":"现代文学"},{"id":94,"question":"下列哪部作品是“山药蛋派”的代表作?","options":{"A":"《小二黑结婚》","B":"《李有才板话》","C":"《三里湾》","D":"《登记》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":95,"question":"《骆驼祥子》中祥子最后( )","options":{"A":"继续拉车","B":"成为车厂主","C":"堕落","D":"参加革命"},"answer":"C","type":"choice","bank":"现代文学"},{"id":96,"question":"严复翻译的《天演论》的原作者是( )","options":{"A":"亚当·斯密","B":"达尔文","C":"斯宾塞","D":"赫胥黎"},"answer":"D","type":"choice","bank":"现代文学"},{"id":97,"question":"“湖畔诗社”成立于( )","options":{"A":"杭州","B":"北京","C":"上海","D":"南京"},"answer":"A","type":"choice","bank":"现代文学"},{"id":98,"question":"被鲁迅誉为“中国最为杰出的抒情诗人”的是( )","options":{"A":"郭沫若","B":"徐志摩","C":"戴望舒","D":"冯至"},"answer":"D","type":"choice","bank":"现代文学"},{"id":99,"question":"《金锁记》中曹七巧毒害的对象是( )","options":{"A":"丈夫","B":"小叔","C":"儿女","D":"儿媳"},"answer":"C","type":"choice","bank":"现代文学"},{"id":100,"question":"《丈夫》是哪位作家的作品?","options":{"A":"沈从文","B":"鲁迅","C":"茅盾","D":"老舍"},"answer":"A","type":"choice","bank":"现代文学"},{"id":101,"question":"刘鹗《老残游记》的主人公老残的身份是( )","options":{"A":"落魄文人","B":"退休官员","C":"江湖郎中","D":"商人"},"answer":"C","type":"choice","bank":"现代文学"},{"id":102,"question":"“问题小说”的代表作家是( )","options":{"A":"冰心","B":"许地山","C":"王统照","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":103,"question":"《骆驼祥子》的主人公祥子是( )","options":{"A":"车夫","B":"农民","C":"小商人","D":"知识分子"},"answer":"A","type":"choice","bank":"现代文学"},{"id":104,"question":"提出“人的文学”口号的是( )","options":{"A":"胡适","B":"陈独秀","C":"周作人","D":"鲁迅"},"answer":"C","type":"choice","bank":"现代文学"},{"id":105,"question":"海派文学的代表刊物是( )","options":{"A":"《现代》","B":"《文学》","C":"《小说月报》","D":"《文艺复兴》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":106,"question":"《萧萧》是哪位作家的作品?","options":{"A":"沈从文","B":"鲁迅","C":"茅盾","D":"老舍"},"answer":"A","type":"choice","bank":"现代文学"},{"id":107,"question":"下列哪位人物被视为五四文学革命的发难者?","options":{"A":"鲁迅","B":"陈独秀","C":"胡适","D":"李大钊"},"answer":"C","type":"choice","bank":"现代文学"},{"id":108,"question":"“小诗”派代表诗人是( )","options":{"A":"冰心","B":"宗白华","C":"徐玉诺","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":109,"question":"“汉园三诗人”不包括( )","options":{"A":"何其芳","B":"李广田","C":"卞之琳","D":"戴望舒"},"answer":"D","type":"choice","bank":"现代文学"},{"id":110,"question":"《边城》的结局是( )","options":{"A":"傩送回来","B":"翠翠等待","C":"天保回来","D":"爷爷复活"},"answer":"B","type":"choice","bank":"现代文学"},{"id":111,"question":"徐志摩所属的诗歌流派是( )","options":{"A":"新月派","B":"现代派","C":"七月派","D":"九叶派"},"answer":"A","type":"choice","bank":"现代文学"},{"id":112,"question":"巴金小说《寒夜》的背景是( )","options":{"A":"抗战时期的重庆","B":"抗战时期的上海","C":"抗战时期的昆明","D":"抗战时期的桂林"},"answer":"A","type":"choice","bank":"现代文学"},{"id":113,"question":"将欧洲文学中的“美文”概念引进中国的20世纪散文作家是( )","options":{"A":"朱自清","B":"俞平伯","C":"周作人","D":"徐志摩"},"answer":"C","type":"choice","bank":"现代文学"},{"id":114,"question":"被鲁迅冠以“三角多角恋爱小说家”的称号，后来被誉为“中国现代言情小说的开山祖师”的是( )","options":{"A":"叶灵凤","B":"郁达夫","C":"张资平","D":"施蛰存"},"answer":"C","type":"choice","bank":"现代文学"},{"id":115,"question":"冯至的《十四行集》创作于( )","options":{"A":"北平","B":"上海","C":"昆明","D":"延安"},"answer":"C","type":"choice","bank":"现代文学"},{"id":116,"question":"1920年代，我国最大规模的文学社团是( )","options":{"A":"文学研究会","B":"创造社","C":"“左联”","D":"新月社"},"answer":"A","type":"choice","bank":"现代文学"},{"id":117,"question":"赵树理的小说《小二黑结婚》的创作灵感来自( )","options":{"A":"左权县农村案件","B":"作者亲身经历","C":"报纸新闻报道","D":"民间传说改编"},"answer":"A","type":"choice","bank":"现代文学"},{"id":118,"question":"梁启超《新中国未来记》的文体是( )","options":{"A":"政治小说","B":"科幻小说","C":"历史小说","D":"言情小说"},"answer":"A","type":"choice","bank":"现代文学"},{"id":119,"question":"下列哪首不是《女神》中的诗作?","options":{"A":"《凤凰涅槃》","B":"《地球，我的母亲》","C":"《炉中煤》","D":"《星空》"},"answer":"D","type":"choice","bank":"现代文学"},{"id":120,"question":"虎妞是老舍创作的( )中的人物形象","options":{"A":"《老张的哲学》","B":"《二马》","C":"《赵子曰》","D":"《骆驼祥子》"},"answer":"D","type":"choice","bank":"现代文学"},{"id":121,"question":"梁启超在( )一文中提出了“文界革命”的口号。","options":{"A":"《夏威夷游记》","B":"《论小说与群治之关系》","C":"《饮冰室合集》","D":"《新中国未来记》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":122,"question":"《子夜》的主人公吴荪甫是( )","options":{"A":"民族资本家","B":"买办资本家","C":"封建地主","D":"知识分子"},"answer":"A","type":"choice","bank":"现代文学"},{"id":123,"question":"“革命+恋爱”小说模式的代表作家是( )","options":{"A":"蒋光慈","B":"洪灵菲","C":"华汉(阳翰笙)","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":124,"question":"中国第一篇白话小说是鲁迅的( )","options":{"A":"《狂人日记》","B":"《阿Q正传》","C":"《孔乙己》","D":"《药》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":125,"question":"报告文学在1930年代兴盛的原因不包括( )","options":{"A":"左联提倡","B":"读者关心时局","C":"报刊业发达","D":"政府鼓励"},"answer":"D","type":"choice","bank":"现代文学"},{"id":126,"question":"巴金的原名叫( )","options":{"A":"李尧棠","B":"沈德鸿","C":"舒庆春","D":"周树人"},"answer":"A","type":"choice","bank":"现代文学"},{"id":127,"question":"方鸿渐的博士文凭是( )","options":{"A":"真的","B":"假的","C":"没拿到","D":"硕士文凭"},"answer":"B","type":"choice","bank":"现代文学"},{"id":128,"question":"现代文学中“杂文”文体的确立者是( )","options":{"A":"鲁迅","B":"周作人","C":"陈独秀","D":"李大钊"},"answer":"A","type":"choice","bank":"现代文学"},{"id":129,"question":"“小说界革命”口号的提出者是( )","options":{"A":"梁启超","B":"李伯元","C":"吴趼人","D":"刘鹗"},"answer":"A","type":"choice","bank":"现代文学"},{"id":130,"question":"丁西林独幕喜剧代表作是( )","options":{"A":"《一只马蜂》","B":"《压迫》","C":"《三块钱国币》","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":131,"question":"徐枕亚的成名作，同时也是鸳鸯蝴蝶派的奠基之作是( )","options":{"A":"《广陵潮》","B":"《啼笑因缘》","C":"《玉梨魂》","D":"《雪鸿泪史》"},"answer":"C","type":"choice","bank":"现代文学"},{"id":132,"question":"冯至《十四行集》的诗歌体式借鉴自( )","options":{"A":"英国十四行诗","B":"法国象征诗","C":"德国哲理诗","D":"中国古典诗"},"answer":"A","type":"choice","bank":"现代文学"},{"id":133,"question":"闻一多诗论的核心内容是“三美”，包括( )","options":{"A":"格律美、绘画美、建筑美","B":"音乐美、绘画美、建筑美","C":"韵律美、格律美、音乐美","D":"音乐美、韵律美、建筑美"},"answer":"B","type":"choice","bank":"现代文学"},{"id":134,"question":"《围城》的主人公是( )","options":{"A":"方鸿渐","B":"赵辛楣","C":"李梅亭","D":"高松年"},"answer":"A","type":"choice","bank":"现代文学"},{"id":135,"question":"下面的几部作品中，是钱钟书创作的是( )","options":{"A":"《终身大事》","B":"《在酒楼上》","C":"《围城》","D":"《边城》"},"answer":"C","type":"choice","bank":"现代文学"},{"id":136,"question":"“社会剖析派”小说的特点是( )","options":{"A":"用社会科学理论分析社会","B":"注重典型环境描写","C":"结构宏大","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":137,"question":"“人的文学”主张是由谁提出的?","options":{"A":"周作人","B":"鲁迅","C":"胡适","D":"李大钊"},"answer":"A","type":"choice","bank":"现代文学"},{"id":138,"question":"1915年9月，陈独秀主编的( )在上海创刊。","options":{"A":"《新青年》","B":"《青年杂志》","C":"《文学月刊》","D":"《创造》"},"answer":"B","type":"choice","bank":"现代文学"},{"id":139,"question":"五四时期“问题小说”兴起的主要原因是( )","options":{"A":"外国文学影响","B":"启蒙思想传播","C":"出版业发达","D":"稿酬制度完善"},"answer":"B","type":"choice","bank":"现代文学"},{"id":140,"question":"郭沫若历史剧《屈原》中婵娟的形象象征( )","options":{"A":"爱国精神","B":"高尚品格","C":"人民力量","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":141,"question":"茅盾在( )这部小说中塑造了吴荪甫这一经典人物形象。","options":{"A":"《残冬》","B":"《林家铺子》","C":"《呐喊》","D":"《子夜》"},"answer":"D","type":"choice","bank":"现代文学"},{"id":142,"question":"张资平早期小说倾向是( )","options":{"A":"现实主义","B":"浪漫主义","C":"自然主义","D":"象征主义"},"answer":"B","type":"choice","bank":"现代文学"},{"id":143,"question":"40年代历史剧创作高潮的代表作家不包括( )","options":{"A":"郭沫若","B":"阳翰笙","C":"欧阳予倩","D":"曹禺"},"answer":"D","type":"choice","bank":"现代文学"},{"id":144,"question":"高觉新是哪部作品中的人物?","options":{"A":"《家》","B":"《春》","C":"《秋》","D":"以上都是"},"answer":"D","type":"choice","bank":"现代文学"},{"id":145,"question":"中国第一部白话话剧剧本是胡适的( )","options":{"A":"《终身大事》","B":"《泼妇》","C":"《幽兰女士》","D":"《赵阎王》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":146,"question":"我国现代文学史上第一部白话诗集是( )","options":{"A":"《尝试集》","B":"《野草》","C":"《女神》","D":"《汉园集》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":147,"question":"“整理国故”运动的主要倡导者是( )","options":{"A":"胡适","B":"鲁迅","C":"陈独秀","D":"吴稚晖"},"answer":"A","type":"choice","bank":"现代文学"},{"id":148,"question":"茅盾《子夜》的创作意图是( )","options":{"A":"回答托派“中国已走上资本主义道路”的论调","B":"描写上海工人运动","C":"展现农村经济破产","D":"批判封建礼教"},"answer":"A","type":"choice","bank":"现代文学"},{"id":149,"question":"鲁迅唯一的一本散文诗集是( )","options":{"A":"《朝花夕拾》","B":"《野草》","C":"《坟》","D":"《热风》"},"answer":"B","type":"choice","bank":"现代文学"},{"id":150,"question":"赵树理开创的文学流派是( )","options":{"A":"山药蛋派","B":"荷花淀派","C":"七月派","D":"九叶派"},"answer":"A","type":"choice","bank":"现代文学"},{"id":151,"question":"郭沫若的诗集《女神》出版于( )","options":{"A":"1919年","B":"1920年","C":"1921年","D":"1922年"},"answer":"C","type":"choice","bank":"现代文学"},{"id":152,"question":"五四时期“美文”概念的提出者是( )","options":{"A":"周作人","B":"朱自清","C":"冰心","D":"俞平伯"},"answer":"A","type":"choice","bank":"现代文学"},{"id":153,"question":"下面的作家中，不属于“京派”作家的是( )","options":{"A":"废名","B":"朱光潜","C":"施蛰存","D":"沈从文"},"answer":"C","type":"choice","bank":"现代文学"},{"id":154,"question":"白话新文学界出现的出现的第一个纯文学社团是( )","options":{"A":"文学研究会","B":"创造社","C":"语丝社","D":"新月社"},"answer":"A","type":"choice","bank":"现代文学"},{"id":155,"question":"“零余者”形象最早出现在谁的小说中?","options":{"A":"鲁迅","B":"郁达夫","C":"叶圣陶","D":"庐隐"},"answer":"B","type":"choice","bank":"现代文学"},{"id":156,"question":"沈从文《边城》的结局是( )","options":{"A":"傩送回来娶了翠翠","B":"翠翠嫁给了别人","C":"傩送远走他乡，翠翠等待","D":"天保与傩送决斗而死"},"answer":"C","type":"choice","bank":"现代文学"},{"id":157,"question":"老舍的原名是( )","options":{"A":"舒庆春","B":"沈德鸿","C":"周树人","D":"李尧棠"},"answer":"A","type":"choice","bank":"现代文学"},{"id":158,"question":"老舍《骆驼祥子》中祥子的悲剧根源不包括( )","options":{"A":"个人主义的奋斗道路","B":"社会制度的压迫","C":"虎妞的诱骗","D":"祥子自身的性格缺陷"},"answer":"C","type":"choice","bank":"现代文学"},{"id":159,"question":"周作人散文风格可概括为( )","options":{"A":"浮躁凌厉","B":"冲淡平和","C":"华丽绚烂","D":"激昂慷慨"},"answer":"B","type":"choice","bank":"现代文学"},{"id":160,"question":"五四时期，创作了《一只马蜂》《酒后》等独幕剧，赢得了“独幕剧圣手”“中国的莫里哀”之称的剧作家是( )","options":{"A":"田汉","B":"郭沫若","C":"洪深","D":"丁西林"},"answer":"D","type":"choice","bank":"现代文学"},{"id":161,"question":"曹七巧是张爱玲( )这部小说中的人物。","options":{"A":"《传奇》","B":"《红玫瑰与白玫瑰》","C":"《倾城之恋》","D":"《金锁记》"},"answer":"D","type":"choice","bank":"现代文学"},{"id":162,"question":"《女神》的风格是( )","options":{"A":"浪漫主义","B":"现实主义","C":"现代主义","D":"古典主义"},"answer":"A","type":"choice","bank":"现代文学"},{"id":163,"question":"《子夜》中吴荪甫的对手是( )","options":{"A":"赵伯韬","B":"杜竹斋","C":"屠维岳","D":"冯云卿"},"answer":"A","type":"choice","bank":"现代文学"},{"id":164,"question":"《家》中具有双重人格的懦弱者是( )","options":{"A":"高觉新","B":"高觉慧","C":"高觉民","D":"高克明"},"answer":"A","type":"choice","bank":"现代文学"},{"id":165,"question":"张爱玲小说《金锁记》的女主人公是( )","options":{"A":"曹七巧","B":"葛薇龙","C":"白流苏","D":"王娇蕊"},"answer":"A","type":"choice","bank":"现代文学"},{"id":166,"question":"中国现代文学史上第一家主要发表散文的文学刊物是( )","options":{"A":"《新青年》","B":"《语丝》","C":"《现代评论》","D":"《文学杂志》"},"answer":"B","type":"choice","bank":"现代文学"},{"id":167,"question":"《小二黑结婚》中小二黑的父亲是( )","options":{"A":"二诸葛","B":"三仙姑","C":"金旺","D":"兴旺"},"answer":"A","type":"choice","bank":"现代文学"},{"id":168,"question":"巴金早年受到了外来思潮的多方面影响，其中对他影响最大的是( )","options":{"A":"无政府主义思想","B":"社会主义思想","C":"个人主义思想","D":"存在主义思想"},"answer":"A","type":"choice","bank":"现代文学"},{"id":169,"question":"孙犁小说《荷花淀》的风格特点是( )","options":{"A":"豪放粗犷","B":"清新优美","C":"冷峻深沉","D":"幽默讽刺"},"answer":"B","type":"choice","bank":"现代文学"},{"id":170,"question":"下列被视为“诗界革命”的先驱，倡导“我手写我口，古岂能拘牵”的是( )","options":{"A":"梁启超","B":"黄遵宪","C":"陈去病","D":"柳亚子"},"answer":"B","type":"choice","bank":"现代文学"},{"id":171,"question":"“文学研究会”的主要创作倾向是( )","options":{"A":"浪漫主义","B":"现实主义","C":"现代主义","D":"象征主义"},"answer":"B","type":"choice","bank":"现代文学"},{"id":172,"question":"下列作家不是文学研究会发起人的是( )","options":{"A":"沈雁冰","B":"周作人","C":"鲁迅","D":"孙伏园"},"answer":"C","type":"choice","bank":"现代文学"},{"id":173,"question":"《围城》中方鸿渐最后( )","options":{"A":"离婚","B":"出国","C":"死亡","D":"升官"},"answer":"A","type":"choice","bank":"现代文学"},{"id":174,"question":"赵树理是( )这一文学流派的代表作家。","options":{"A":"“荷花淀派”","B":"“山药蛋派”","C":"“京派”","D":"“海派”"},"answer":"B","type":"choice","bank":"现代文学"},{"id":175,"question":"毛泽东《在延安文艺座谈会上的讲话》的核心问题是( )","options":{"A":"文艺为什么人服务","B":"如何服务","C":"文艺与政治的关系","D":"文艺的普及与提高"},"answer":"A","type":"choice","bank":"现代文学"},{"id":176,"question":"1902年，梁启超创作的政治小说名为( )","options":{"A":"《新小说》","B":"《未来新中国记》","C":"《新中国未来记》","D":"《中国近六十年史》"},"answer":"C","type":"choice","bank":"现代文学"},{"id":177,"question":"《围城》中方鸿渐在国外获得的学位是( )","options":{"A":"哲学博士","B":"文学硕士","C":"法学博士","D":"假博士文凭"},"answer":"D","type":"choice","bank":"现代文学"},{"id":178,"question":"鲁迅的历史小说集是( )","options":{"A":"《故事新编》","B":"《朝花夕拾》","C":"《彷徨》","D":"《呐喊》"},"answer":"A","type":"choice","bank":"现代文学"},{"id":273,"question":"被称为“诗仙”的是（ ）","options":{"A":"李白","B":"杜甫","C":"王维","D":"孟浩然"},"answer":"A","type":"choice","bank":"古代文学"},{"id":274,"question":"1.魏晋南北朝文学走向自觉的核心标志是（ ）","options":{"A":"五言诗成熟","B":"文学摆脱经学附庸，重视审美与情感","C":"建安文学兴起","D":"玄言诗流行"},"answer":"B","type":"choice","bank":"古代文学"},{"id":275,"question":"“初唐四杰”不包括（ ）","options":{"A":"王勃","B":"杨炯","C":"陈子昂","D":"骆宾王"},"answer":"C","type":"choice","bank":"古代文学"},{"id":276,"question":"花间派的鼻祖是（ ）","options":{"A":"李煜","B":"温庭筠","C":"韦庄","D":"冯延巳"},"answer":"B","type":"choice","bank":"古代文学"},{"id":277,"question":"《搜神记》的作者是（ ）","options":{"A":"干宝","B":"刘义庆","C":"刘孝标","D":"郦道元"},"answer":"A","type":"choice","bank":"古代文学"},{"id":278,"question":"欧阳修的号是（ ）","options":{"A":"东坡居士","B":"易安居士","C":"六一居士","D":"香山居士"},"answer":"C","type":"choice","bank":"古代文学"},{"id":279,"question":"玄言诗的核心内容是（ ）","options":{"A":"山水风光","B":"玄理探讨","C":"社会现实","D":"爱情相思"},"answer":"B","type":"choice","bank":"古代文学"},{"id":280,"question":"下列名句中，出自苏轼《题西林壁》的是（ ）","options":{"A":"春风又绿江南岸，明月何时照我还","B":"不识庐山真面目，只缘身在此山中","C":"但愿人长久，千里共婵娟","D":"人生到处知何似，应似飞鸿踏雪泥"},"answer":"B","type":"choice","bank":"古代文学"},{"id":281,"question":"柳永对词的主要贡献是（ ）","options":{"A":"开创豪放词派","B":"大量创作慢词","C":"完善词的格律","D":"提高词的地位"},"answer":"B","type":"choice","bank":"古代文学"},{"id":282,"question":"“诚斋体”是哪位诗人的风格（ ）","options":{"A":"陆游","B":"范成大","C":"杨万里","D":"尤袤"},"answer":"C","type":"choice","bank":"古代文学"},{"id":283,"question":"新乐府运动的倡导者是（ ）","options":{"A":"韩愈、柳宗元","B":"白居易、元稹","C":"李白、杜甫","D":"王维、孟浩然"},"answer":"B","type":"choice","bank":"古代文学"},{"id":284,"question":"《醉翁亭记》的作者是（ ）","options":{"A":"苏轼","B":"欧阳修","C":"王安石","D":"曾巩"},"answer":"B","type":"choice","bank":"古代文学"},{"id":285,"question":"宋代话本小说的主要语言是（ ）","options":{"A":"文言","B":"白话","C":"骈文","D":"韵文"},"answer":"B","type":"choice","bank":"古代文学"},{"id":286,"question":"“苏门四学士”不包括（ ）","options":{"A":"黄庭坚","B":"秦观","C":"晁补之","D":"王安石"},"answer":"D","type":"choice","bank":"古代文学"},{"id":287,"question":"山水诗派的鼻祖是（ ）","options":{"A":"陶渊明","B":"谢灵运","C":"王维","D":"孟浩然"},"answer":"B","type":"choice","bank":"古代文学"},{"id":288,"question":"“三苏”指的是（ ）","options":{"A":"苏洵、苏轼、苏辙","B":"苏轼、苏洵、苏秦","C":"苏辙、苏轼、苏舜钦","D":"苏洵、苏辙、苏舜钦"},"answer":"A","type":"choice","bank":"古代文学"},{"id":289,"question":"杜牧《泊秦淮》中“商女不知亡国恨”的下一句是？","options":{"A":"隔江犹唱后庭花","B":"夜泊秦淮近酒家","C":"烟笼寒水月笼沙","D":"多少楼台烟雨中"},"answer":"A","type":"choice","bank":"古代文学"},{"id":290,"question":"7.正始文学的代表人物是（ ）","options":{"A":"三曹","B":"阮籍、嵇康","C":"陆机、潘岳","D":"陶渊明、谢灵运"},"answer":"B","type":"choice","bank":"古代文学"},{"id":291,"question":"“小楼一夜听春雨，深巷明朝卖杏花”出自陆游的哪首诗？","options":{"A":"《临安春雨初霁》","B":"《书愤》","C":"《游山西村》","D":"《秋夜将晓出篱门迎凉有感》"},"answer":"A","type":"choice","bank":"古代文学"},{"id":292,"question":"“永嘉四灵”的诗风特点是（ ）","options":{"A":"豪放雄浑","B":"清新自然、简约清淡","C":"晦涩生硬","D":"绮靡华丽"},"answer":"B","type":"choice","bank":"古代文学"},{"id":293,"question":"下列作家中，与苏轼、苏辙并称“三苏”的是（ ）","options":{"A":"苏洵","B":"苏武","C":"苏秦","D":"苏舜钦"},"answer":"A","type":"choice","bank":"古代文学"},{"id":294,"question":"高适的边塞诗名句“战士军前半死生”下一句是？","options":{"A":"孤城落日斗兵稀","B":"美人帐下犹歌舞","C":"身当恩遇常轻敌","D":"力尽关山未解围"},"answer":"B","type":"choice","bank":"古代文学"},{"id":295,"question":"宋代“说话”四家中，以讲说前代历史故事为主的是？","options":{"A":"小说","B":"说经","C":"讲史","D":"合生"},"answer":"C","type":"choice","bank":"古代文学"},{"id":296,"question":"古文运动的倡导者是（ ）","options":{"A":"白居易、元稹","B":"韩愈、柳宗元","C":"苏轼、欧阳修","D":"王安石、曾巩"},"answer":"B","type":"choice","bank":"古代文学"},{"id":297,"question":"西晋太康文学的主流风格是（ ）","options":{"A":"刚健沉雄","B":"绮靡华丽、注重形式","C":"冲淡自然","D":"清峻玄远"},"answer":"B","type":"choice","bank":"古代文学"},{"id":298,"question":"“竹林七贤”中，擅长弹奏《广陵散》的是（ ）","options":{"A":"阮籍","B":"嵇康","C":"山涛","D":"向秀"},"answer":"B","type":"choice","bank":"古代文学"},{"id":299,"question":"田园诗派的开创者是（ ）","options":{"A":"谢灵运","B":"陶渊明","C":"王维","D":"孟浩然"},"answer":"B","type":"choice","bank":"古代文学"},{"id":300,"question":"以下哪句诗出自王维的《山居秋暝》？","options":{"A":"大漠孤烟直，长河落日圆","B":"明月松间照，清泉石上流","C":"行到水穷处，坐看云起时","D":"劝君更尽一杯酒，西出阳关无故人"},"answer":"B","type":"choice","bank":"古代文学"},{"id":301,"question":"5.“建安七子”中，被刘勰称为“七子之冠冕”的是（ ）","options":{"A":"王粲","B":"刘桢","C":"孔融","D":"陈琳"},"answer":"A","type":"choice","bank":"古代文学"},{"id":302,"question":"唐传奇《李娃传》的作者是？","options":{"A":"白行简","B":"蒋防","C":"元稹","D":"李朝威"},"answer":"A","type":"choice","bank":"古代文学"},{"id":303,"question":"宫体诗的主要内容是（ ）","options":{"A":"边塞风光","B":"宫廷生活、男女情爱","C":"山水田园","D":"玄理探讨"},"answer":"B","type":"choice","bank":"古代文学"},{"id":304,"question":"我国文学史上第一部文人词总集是（ ），收录了晚唐至五代的词作。","options":{"A":"《花间集》","B":"《乐章集》","C":"《珠玉词》","D":"《漱玉词》"},"answer":"A","type":"choice","bank":"古代文学"},{"id":305,"question":"陆机《文赋》的核心内容是（ ）","options":{"A":"诗歌品评","B":"文学创作规律","C":"文体分类","D":"历史记载"},"answer":"B","type":"choice","bank":"古代文学"},{"id":306,"question":"岑参边塞诗的主要特点是（ ）","options":{"A":"现实性强","B":"浪漫主义色彩浓厚，善写奇异风光","C":"语言质朴","D":"情感含蓄"},"answer":"B","type":"choice","bank":"古代文学"},{"id":307,"question":"“寻寻觅觅，冷冷清清，凄凄惨惨戚戚”出自李清照的哪首词？","options":{"A":"《一剪梅》","B":"《醉花阴》","C":"《声声慢》","D":"《如梦令》"},"answer":"C","type":"choice","bank":"古代文学"},{"id":308,"question":"李商隐诗歌的主要特点是（ ）","options":{"A":"雄浑豪放","B":"清新自然","C":"意境朦胧、含蓄委婉","D":"质朴通俗"},"answer":"C","type":"choice","bank":"古代文学"},{"id":309,"question":"完善律诗格律，标志近体诗成熟的诗人是（ ）","options":{"A":"初唐四杰","B":"沈佺期、宋之问","C":"陈子昂","D":"张若虚"},"answer":"B","type":"choice","bank":"古代文学"},{"id":310,"question":"宫体诗盛行于（ ）","options":{"A":"建安时期","B":"正始时期","C":"齐梁时期","D":"西晋时期"},"answer":"C","type":"choice","bank":"古代文学"},{"id":311,"question":"新乐府运动的核心主张是（ ）","options":{"A":"文以载道","B":"文章合为时而著，歌诗合为事而作","C":"诗缘情而绮靡","D":"清空雅正"},"answer":"B","type":"choice","bank":"古代文学"},{"id":312,"question":"柳宗元的《江雪》中“孤舟蓑笠翁”的下一句是？","options":{"A":"独钓寒江雪","B":"万径人踪灭","C":"千山鸟飞绝","D":"寒江雪独钓"},"answer":"A","type":"choice","bank":"古代文学"},{"id":313,"question":"盛唐山水田园诗派的代表人物是（ ）","options":{"A":"高适、岑参","B":"李白、杜甫","C":"王维、孟浩然","D":"王昌龄、王之涣"},"answer":"C","type":"choice","bank":"古代文学"},{"id":314,"question":"宋代话本小说的主要题材不包括（ ）","options":{"A":"爱情","B":"公案","C":"灵怪","D":"玄理"},"answer":"D","type":"choice","bank":"古代文学"},{"id":315,"question":"江西诗派的领袖是（ ）","options":{"A":"苏轼","B":"黄庭坚","C":"陆游","D":"杨万里"},"answer":"B","type":"choice","bank":"古代文学"},{"id":316,"question":"黄庭坚的诗歌风格被称为“山谷体”，其特点是（ ）","options":{"A":"平淡自然","B":"豪放旷达","C":"生新瘦硬","D":"婉约清丽"},"answer":"C","type":"choice","bank":"古代文学"},{"id":317,"question":"李白《将进酒》中“天生我材必有用”的下一句是？","options":{"A":"人生得意须尽欢","B":"会须一饮三百杯","C":"千金散尽还复来","D":"与尔同销万古愁"},"answer":"C","type":"choice","bank":"古代文学"},{"id":318,"question":"南唐词的代表人物不包括（ ）","options":{"A":"李煜","B":"冯延巳","C":"韦庄","D":"李璟"},"answer":"C","type":"choice","bank":"古代文学"},{"id":319,"question":"北宋第一个大量创作慢词的词人是？","options":{"A":"柳永","B":"张先","C":"晏殊","D":"欧阳修"},"answer":"A","type":"choice","bank":"古代文学"},{"id":320,"question":"姜夔词的风格是（ ）","options":{"A":"豪放雄浑","B":"清空骚雅","C":"悲怆沉郁","D":"绮靡浮艳"},"answer":"B","type":"choice","bank":"古代文学"},{"id":321,"question":"柳永词的主要特点是（ ）","options":{"A":"语言通俗，贴近市民","B":"雄浑豪放","C":"意境朦胧","D":"格律严谨"},"answer":"A","type":"choice","bank":"古代文学"},{"id":322,"question":"魏晋南北朝志人小说的代表作品是（ ）","options":{"A":"《搜神记》","B":"《世说新语》","C":"《水经注》","D":"《洛阳伽蓝记》"},"answer":"B","type":"choice","bank":"古代文学"},{"id":323,"question":"《文心雕龙》的性质是（ ）","options":{"A":"诗文总集","B":"诗歌批评专著","C":"文学理论专著","D":"小说集"},"answer":"C","type":"choice","bank":"古代文学"},{"id":324,"question":"辛弃疾词的主要题材是（ ）","options":{"A":"爱情相思","B":"山水田园","C":"抗金报国、壮志难酬","D":"咏史怀古"},"answer":"C","type":"choice","bank":"古代文学"},{"id":325,"question":"江西诗派的核心主张是（ ）","options":{"A":"点铁成金、夺胎换骨","B":"文以载道","C":"自然天成","D":"言有尽而意无穷"},"answer":"A","type":"choice","bank":"古代文学"},{"id":326,"question":"欧阳修在宋代文学史上的地位是（ ）","options":{"A":"豪放词派开创者","B":"江西诗派领袖","C":"诗文革新运动领袖","D":"格律词派代表"},"answer":"C","type":"choice","bank":"古代文学"},{"id":327,"question":"南宋格律词派的代表人物不包括（ ）","options":{"A":"姜夔","B":"吴文英","C":"辛弃疾","D":"张炎"},"answer":"C","type":"choice","bank":"古代文学"},{"id":328,"question":"古文运动的核心主张是（ ）","options":{"A":"恢复先秦两汉散文传统，反对骈文","B":"注重辞藻华丽","C":"追求形式美","D":"提倡白话写作"},"answer":"A","type":"choice","bank":"古代文学"},{"id":329,"question":"曹丕《典论·论文》的地位是（ ）","options":{"A":"我国现存第一篇文学批评专论","B":"文学理论集大成之作","C":"诗文总集","D":"小说集"},"answer":"A","type":"choice","bank":"古代文学"},{"id":330,"question":"我国现存最早的志怪小说集是（ ）","options":{"A":"《世说新语》","B":"《搜神记》","C":"《太平广记》","D":"《西京杂记》"},"answer":"B","type":"choice","bank":"古代文学"},{"id":331,"question":"范成大描写田园风光的代表作是？","options":{"A":"《四时田园杂兴》","B":"《村居》","C":"《田家》","D":"《农家叹》"},"answer":"A","type":"choice","bank":"古代文学"},{"id":332,"question":"《赤壁赋》的作者是（ ）","options":{"A":"欧阳修","B":"苏轼","C":"王安石","D":"柳宗元"},"answer":"B","type":"choice","bank":"古代文学"},{"id":333,"question":"《诗品》的作者是（ ）","options":{"A":"刘勰","B":"钟嵘","C":"萧统","D":"干宝"},"answer":"B","type":"choice","bank":"古代文学"},{"id":334,"question":"花间派的风格特点是（ ）","options":{"A":"豪放雄浑","B":"绮靡浮艳、多写闺情","C":"清新自然","D":"悲怆沉郁"},"answer":"B","type":"choice","bank":"古代文学"},{"id":335,"question":"下列哪位不属于“三曹”（ ）","options":{"A":"曹操","B":"曹丕","C":"曹植","D":"曹冲"},"answer":"D","type":"choice","bank":"古代文学"},{"id":336,"question":"6.王粲《七哀诗》（其一）主要描写的是（ ）","options":{"A":"田园风光","B":"战乱后的民生凋敝","C":"归隐之乐","D":"仕途失意"},"answer":"B","type":"choice","bank":"古代文学"},{"id":337,"question":"被称为“诗圣”的是（ ）","options":{"A":"李白","B":"杜甫","C":"王维","D":"白居易"},"answer":"B","type":"choice","bank":"古代文学"},{"id":338,"question":"柳永的词多描写市井生活，下列哪种词调是柳永大力发展的？（ ）","options":{"A":"小令","B":"慢词","C":"豪放词","D":"咏物词"},"answer":"B","type":"choice","bank":"古代文学"},{"id":339,"question":"王维山水诗的特点是（ ）","options":{"A":"诗中有画，画中有诗","B":"雄浑豪放","C":"悲凉沉郁","D":"语言通俗"},"answer":"A","type":"choice","bank":"古代文学"},{"id":340,"question":"下列哪位是西晋太康文学的代表人物（ ）","options":{"A":"陶渊明","B":"谢灵运","C":"陆机","D":"阮籍"},"answer":"C","type":"choice","bank":"古代文学"},{"id":341,"question":"“宋初三体”不包括以下那一类诗歌（）","options":{"A":"晚唐体","B":"诚斋体","C":"白体","D":"西昆体"},"answer":"B","type":"choice","bank":"古代文学"},{"id":342,"question":"盛唐边塞诗派的代表人物不包括（ ）","options":{"A":"高适","B":"岑参","C":"王维","D":"王昌龄"},"answer":"C","type":"choice","bank":"古代文学"},{"id":343,"question":"岑参《白雪歌送武判官归京》中“忽如一夜春风来”的下一句是？","options":{"A":"胡天八月即飞雪","B":"千树万树梨花开","C":"散入珠帘湿罗幕","D":"狐裘不暖锦衾薄"},"answer":"B","type":"choice","bank":"古代文学"},{"id":344,"question":"2.“建安风骨”的核心精神是（ ）","options":{"A":"冲淡自然","B":"慷慨悲凉、刚健沉雄","C":"绮靡华丽","D":"空灵玄远"},"answer":"B","type":"choice","bank":"古代文学"},{"id":345,"question":"豪放词派的集大成者是（ ）","options":{"A":"苏轼","B":"辛弃疾","C":"岳飞","D":"陆游"},"answer":"B","type":"choice","bank":"古代文学"},{"id":346,"question":"杜牧的诗歌擅长（ ）","options":{"A":"咏史怀古","B":"边塞战争","C":"山水田园","D":"闺情相思"},"answer":"A","type":"choice","bank":"古代文学"},{"id":347,"question":"江西诗派的“一祖三宗”中，“一祖”指的是（ ）","options":{"A":"杜甫","B":"李白","C":"苏轼","D":"黄庭坚"},"answer":"A","type":"choice","bank":"古代文学"},{"id":348,"question":"被誉为“以孤篇压倒全唐”的作品是（ ）","options":{"A":"李白《静夜思》","B":"杜甫《登高》","C":"张若虚《春江花月夜》","D":"白居易《长恨歌》"},"answer":"C","type":"choice","bank":"古代文学"},{"id":349,"question":"《世说新语》主要记载的是（ ）","options":{"A":"神仙鬼怪","B":"魏晋名士言行","C":"山水风光","D":"历史事件"},"answer":"B","type":"choice","bank":"古代文学"},{"id":350,"question":"唐宋八大家中，唐代的两位是（ ）","options":{"A":"韩愈、柳宗元","B":"欧阳修、苏轼","C":"王安石、曾巩","D":"苏洵、苏辙"},"answer":"A","type":"choice","bank":"古代文学"},{"id":351,"question":"被称为“诗佛”的是（ ）","options":{"A":"李白","B":"杜甫","C":"王维","D":"孟浩然"},"answer":"C","type":"choice","bank":"古代文学"},{"id":352,"question":"豪放词派的开创者是（ ）","options":{"A":"辛弃疾","B":"苏轼","C":"岳飞","D":"陆游"},"answer":"B","type":"choice","bank":"古代文学"},{"id":353,"question":"《文心雕龙》的作者是（ ）","options":{"A":"钟嵘","B":"刘勰","C":"萧统","D":"陆机"},"answer":"B","type":"choice","bank":"古代文学"},{"id":354,"question":"下列哪位作家不属于“唐宋八大家”？（ ）","options":{"A":"苏洵","B":"苏辙","C":"柳永","D":"曾巩"},"answer":"C","type":"choice","bank":"古代文学"},{"id":355,"question":"4.我国现存第一首完整的七言诗是（ ）","options":{"A":"曹操《短歌行》","B":"曹丕《燕歌行》","C":"曹植《洛神赋》","D":"阮籍《咏怀诗》"},"answer":"B","type":"choice","bank":"古代文学"},{"id":356,"question":"李清照后期词的主要情感是（ ）","options":{"A":"爱情甜蜜","B":"家国之思、身世之痛","C":"田园之乐","D":"仕途失意"},"answer":"B","type":"choice","bank":"古代文学"},{"id":357,"question":"唐代传奇《霍小玉传》的作者是？","options":{"A":"白行简","B":"蒋防","C":"李朝威","D":"元稹"},"answer":"B","type":"choice","bank":"古代文学"},{"id":358,"question":"宋代话本《错斩崔宁》属于哪一类小说？","options":{"A":"讲史","B":"公案","C":"灵怪","D":"烟粉"},"answer":"B","type":"choice","bank":"古代文学"},{"id":359,"question":"宋代词坛的主流流派是（ ）","options":{"A":"豪放词派","B":"婉约词派","C":"格律词派","D":"旷达词派"},"answer":"B","type":"choice","bank":"古代文学"},{"id":360,"question":"“小李杜”指的是（ ）","options":{"A":"李白、杜甫","B":"李商隐、杜牧","C":"李贺、杜牧","D":"李商隐、李贺"},"answer":"B","type":"choice","bank":"古代文学"},{"id":361,"question":"庾信后期诗歌的风格是（ ）","options":{"A":"绮靡华丽","B":"刚健沉郁","C":"清新自然","D":"隐晦曲折"},"answer":"B","type":"choice","bank":"古代文学"},{"id":362,"question":"白居易《长恨歌》的题材是（ ）","options":{"A":"边塞战争","B":"山水田园","C":"爱情叙事","D":"咏史怀古"},"answer":"C","type":"choice","bank":"古代文学"},{"id":363,"question":"林逋的咏梅名句“疏影横斜水清浅”下一句是？","options":{"A":"暗香浮动月黄昏","B":"雪却输梅一段香","C":"梅花香自苦寒来","D":"只有香如故"},"answer":"A","type":"choice","bank":"古代文学"},{"id":364,"question":"李白诗歌的主要风格是（ ）、","options":{"A":"沉郁顿挫","B":"豪放飘逸","C":"清新淡远","D":"含蓄委婉"},"answer":"B","type":"choice","bank":"古代文学"},{"id":365,"question":"李清照前期词的风格是（ ）","options":{"A":"悲怆凄凉","B":"清丽明快","C":"豪放雄浑","D":"含蓄委婉"},"answer":"B","type":"choice","bank":"古代文学"},{"id":366,"question":"李煜后期词的主要情感是（ ）","options":{"A":"宫廷享乐","B":"亡国之痛、身世之悲","C":"爱情相思","D":"山水之乐"},"answer":"B","type":"choice","bank":"古代文学"},{"id":367,"question":"8.阮籍《咏怀诗》的主要特点是（ ）","options":{"A":"直抒胸臆","B":"隐晦曲折、寄托深远","C":"质朴自然","D":"辞藻华丽"},"answer":"B","type":"choice","bank":"古代文学"},{"id":368,"question":"白居易将自己的诗分为四类，其中《新乐府》属于？","options":{"A":"讽喻诗","B":"闲适诗","C":"感伤诗","D":"杂律诗"},"answer":"A","type":"choice","bank":"古代文学"},{"id":369,"question":"《文选》的编撰者是（ ）","options":{"A":"萧统","B":"刘勰","C":"钟嵘","D":"陆机"},"answer":"A","type":"choice","bank":"古代文学"},{"id":499,"question":"以不下属于事务文书的种类的是（ ）。","options":{"A":"计划","B":"总结","C":"启事","D":"广告"},"answer":"D","type":"choice","bank":"应用写作"},{"id":500,"question":"关于文学语言的心理蕴含性，下列不属于作家心理体验的是（ ）","options":{"A":"知觉","B":"幻觉","C":"情感","D":"想象"},"answer":"B","type":"choice","bank":"应用写作"},{"id":501,"question":"按照传统的文体观念，以下哪一项不属于小说的三要素（ ）","options":{"A":"人物","B":"情节","C":"环境","D":"时间"},"answer":"D","type":"choice","bank":"应用写作"},{"id":502,"question":"下列行为违背写作目的的是（ ）","options":{"A":"记录和传播","B":"抒发个人心性","C":"出名要趁早","D":"自我实现的需要"},"answer":"C","type":"choice","bank":"应用写作"},{"id":503,"question":"小说细节描写中，最能体现艺术水平的是（ ）","options":{"A":"事件","B":"人物","C":"景物","D":"场景"},"answer":"B","type":"choice","bank":"应用写作"},{"id":504,"question":"关于小说运用机智的叙述策略，以下错误的是（ ）","options":{"A":"概括叙述","B":"反讽叙述","C":"动静结合","D":"虚实结合"},"answer":"C","type":"choice","bank":"应用写作"},{"id":505,"question":"下列不属于文章结构的基本要求的是（ ）","options":{"A":"形式匀称","B":"衔接紧密","C":"节奏鲜明","D":"跌宕起伏"},"answer":"D","type":"choice","bank":"应用写作"},{"id":506,"question":"人类共同语言的基本要求不包括（ ）","options":{"A":"乐","B":"信","C":"达","D":"雅"},"answer":"A","type":"choice","bank":"应用写作"},{"id":507,"question":"向有关主管部门请示批准事项应当使用（ ）。","options":{"A":"请示","B":"函","C":"意见","D":"报告"},"answer":"B","type":"choice","bank":"应用写作"},{"id":508,"question":"以下不属于纪要的特点的是（ ）。","options":{"A":"纪实性","B":"提要性","C":"指导性","D":"时效性"},"answer":"D","type":"choice","bank":"应用写作"},{"id":509,"question":"新华通讯社报道国内外新闻写作体式的“三化”不包括（ ）","options":{"A":"程式化","B":"抽象化","C":"脸谱化","D":"模板化"},"answer":"B","type":"choice","bank":"应用写作"},{"id":510,"question":"下列不属于叙述六要素的是（ ）","options":{"A":"时间","B":"地点","C":"环境","D":"人物"},"answer":"C","type":"choice","bank":"应用写作"},{"id":511,"question":"下列作品属于哲理诗的是（ ）","options":{"A":"《雨巷》","B":"《一代人》","C":"《木兰诗","D":"《荷马诗史》"},"answer":"B","type":"choice","bank":"应用写作"},{"id":512,"question":"最自由的文学体裁是（ ）","options":{"A":"散文","B":"诗歌","C":"小说","D":"戏剧"},"answer":"A","type":"choice","bank":"应用写作"},{"id":513,"question":"以下哪一项不属于散文的分类（ ）","options":{"A":"记叙散文","B":"抒情散文","C":"描写散文","D":"议论散文"},"answer":"C","type":"choice","bank":"应用写作"},{"id":514,"question":"下列不属于想象种类的是（ ）","options":{"A":"再造想象","B":"创造想象","C":"比拟想象","D":"幻想"},"answer":"C","type":"choice","bank":"应用写作"},{"id":515,"question":"关于小说设置精致的故事情节，以下错误的是（ ）","options":{"A":"折叠","B":"省略","C":"巧合","D":"铺垫"},"answer":"D","type":"choice","bank":"应用写作"},{"id":516,"question":"关于学术论文的特征，下列错误的是（ ）","options":{"A":"创新性","B":"情感性","C":"理论性","D":"规范性"},"answer":"B","type":"choice","bank":"应用写作"},{"id":517,"question":"写作主客体联系的中介不包括（ ）","options":{"A":"语言","B":"感觉","C":"记忆","D":"表象"},"answer":"C","type":"choice","bank":"应用写作"},{"id":518,"question":"下列能够体现素材特征的是（ ）","options":{"A":"零散性","B":"艺术性","C":"神秘性","D":"直觉性"},"answer":"A","type":"choice","bank":"应用写作"},{"id":519,"question":"写作学术论文时，从许多材料中提炼观点属于（ ）","options":{"A":"细心观察","B":"广泛阅读","C":"整理归纳","D":"传承文化"},"answer":"C","type":"choice","bank":"应用写作"},{"id":520,"question":"一般来说，人物较多、时间较复杂的作品主要运用以下哪个人称（ ）","options":{"A":"第一人称","B":"第二人称","C":"第三人称","D":"以上皆可"},"answer":"C","type":"choice","bank":"应用写作"},{"id":521,"question":"应用文书写作常用的照应方式不包括（ ）。","options":{"A":"首尾照应","B":"文题照应","C":"段落照应","D":"行文前后照应"},"answer":"C","type":"choice","bank":"应用写作"},{"id":522,"question":"以不下属于演讲文书的种类的是（ ）。","options":{"A":"倡议书","B":"讲话稿","C":"闭幕词","D":"答谢词"},"answer":"A","type":"choice","bank":"应用写作"},{"id":523,"question":"为了使新闻写作增添色彩，读起来更为可信，可以巧妙使用（ ）","options":{"A":"引语","B":"俗语","C":"谚语","D":"俚语"},"answer":"A","type":"choice","bank":"应用写作"},{"id":524,"question":"依据作品的篇幅和字数，以下哪一项不属于小说的分类（ ）","options":{"A":"微型小说","B":"大型小说","C":"长篇小说","D":"短篇小说"},"answer":"B","type":"choice","bank":"应用写作"},{"id":525,"question":"应用文书的成文日期规范写法是（ ）。","options":{"A":"二○二六年五月一日","B":"二○二六年5月1日","C":"2026年05月01日","D":"2026年5月1日"},"answer":"D","type":"choice","bank":"应用写作"},{"id":526,"question":"下列不属于现代写作特性的是（ ）","options":{"A":"广阔性","B":"灵活性","C":"缜密性","D":"抽象性"},"answer":"D","type":"choice","bank":"应用写作"},{"id":527,"question":"下列哪一项属于描写的风格手法（ ）","options":{"A":"白描","B":"直接描写","C":"间接描写","D":"场面描写"},"answer":"A","type":"choice","bank":"应用写作"},{"id":528,"question":"新闻标题《记住!未休年假可获三倍赔偿》突出标题的什么特点？（ ）","options":{"A":"关注民生","B":"幽默风趣","C":"富有动感","D":"富有故事"},"answer":"A","type":"choice","bank":"应用写作"},{"id":529,"question":"下列不属于写作运思的特性的是（ ）","options":{"A":"选择性","B":"敏捷性","C":"深刻性","D":"独创性"},"answer":"A","type":"choice","bank":"应用写作"},{"id":530,"question":"关于学术论文三要素，下列错误的是（ ）","options":{"A":"论理","B":"论点","C":"论据","D":"论证"},"answer":"A","type":"choice","bank":"应用写作"},{"id":531,"question":"下列不属于写作主体观察能力的是（ ）","options":{"A":"注意力","B":"鉴别力","C":"感知力","D":"联想力"},"answer":"C","type":"choice","bank":"应用写作"},{"id":532,"question":"秘书写作是记载公务活动的凭证与（ ）。","options":{"A":"工具","B":"依据","C":"文件","D":"文字"},"answer":"B","type":"choice","bank":"应用写作"},{"id":533,"question":"应用文书写作中材料的占有所涉及的不包括（ ）。","options":{"A":"为什么占有","B":"从哪儿占有","C":"占有什么","D":"如何表达"},"answer":"D","type":"choice","bank":"应用写作"},{"id":534,"question":"秘书写作的主要要求不包括（ ）。","options":{"A":"注重实践性","B":"认识长期性","C":"把握综合性","D":"追求文学性"},"answer":"D","type":"choice","bank":"应用写作"},{"id":535,"question":"关于新闻写作的背景交代，下列错误的是（ ）","options":{"A":"集中使用","B":"融入事实","C":"旁征博引","D":"有张有弛"},"answer":"D","type":"choice","bank":"应用写作"},{"id":536,"question":"从本源意义上来说，写作的源泉来自（ ）","options":{"A":"写作主体","B":"社会生活","C":"精神产品","D":"传统文化"},"answer":"B","type":"choice","bank":"应用写作"},{"id":537,"question":"下列不属于写作主体思维类型的是（ ）","options":{"A":"发散思维","B":"抽象思维","C":"形象思维","D":"灵感思维"},"answer":"A","type":"choice","bank":"应用写作"},{"id":538,"question":"应用文书写作的表达方式不包括（ ）。","options":{"A":"叙述","B":"抒情","C":"议论","D":"说明"},"answer":"B","type":"choice","bank":"应用写作"},{"id":539,"question":"作者最常用的叙述方法是（ ）","options":{"A":"顺叙","B":"倒叙","C":"插叙","D":"补叙"},"answer":"A","type":"choice","bank":"应用写作"},{"id":540,"question":"按照适用范围划分，《党政机关公文处理工作条例》将党政公文分为（ ）种。","options":{"A":"20","B":"11","C":"15","D":"16"},"answer":"C","type":"choice","bank":"应用写作"},{"id":541,"question":"以诗歌的表现内容和表达方式为标准分类，以下错误的是（ ）","options":{"A":"自由诗","B":"抒情诗","C":"叙事诗","D":"哲理诗"},"answer":"A","type":"choice","bank":"应用写作"},{"id":542,"question":"下列不属于主题特性的是（ ）","options":{"A":"主观性","B":"客观性","C":"时代性","D":"象征性"},"answer":"D","type":"choice","bank":"应用写作"},{"id":543,"question":"戏剧按照审美效果分类，不符合要求的是（ ）","options":{"A":"话剧","B":"悲剧","C":"喜剧","D":"正剧"},"answer":"A","type":"choice","bank":"应用写作"},{"id":544,"question":"诗句“太阳辛苦了一天/赚得一个平安的黄昏”，体现作者的哪种能力？（ ）","options":{"A":"感知能力","B":"情绪能力","C":"趣味能力","D":"体悟能力"},"answer":"D","type":"choice","bank":"应用写作"},{"id":545,"question":"以下哪一项不属于间接抒情（ ）","options":{"A":"即事抒情","B":"寓情于景","C":"借人抒情","D":"寄情于理"},"answer":"C","type":"choice","bank":"应用写作"},{"id":546,"question":"读来仿佛是诉诸想象的文学体裁是（ ）","options":{"A":"散文","B":"诗歌","C":"小说","D":"戏剧"},"answer":"B","type":"choice","bank":"应用写作"},{"id":547,"question":"小说开篇可以表达作者的语言风格，以下错误的是（ ）","options":{"A":"说话腔调","B":"语句通顺","C":"用词范围","D":"句法习惯"},"answer":"B","type":"choice","bank":"应用写作"},{"id":548,"question":"以下哪一项不属于抒情的主要特征（ ）","options":{"A":"主观化","B":"个性化","C":"诗意化","D":"社会化"},"answer":"D","type":"choice","bank":"应用写作"},{"id":549,"question":"以不下属于信息文书的种类的是（ ）。","options":{"A":"启事","B":"会议记录","C":"简报","D":"留言条"},"answer":"D","type":"choice","bank":"应用写作"},{"id":550,"question":"应用文书的批转用语不包括（ ）。","options":{"A":"批转","B":"印发","C":"照发","D":"转发"},"answer":"C","type":"choice","bank":"应用写作"},{"id":551,"question":"关于主题，提出“意犹帅也；无帅之兵，谓之乌合”这一观点的是（ ）。","options":{"A":"刘勰","B":"王夫之","C":"刘熙载","D":"唐彪"},"answer":"B","type":"choice","bank":"应用写作"},{"id":552,"question":"以不下属于商务文书的种类的是（ ）。","options":{"A":"介绍信","B":"意向书","C":"招标书","D":"合同"},"answer":"A","type":"choice","bank":"应用写作"}];
+var CULTURE_MULTI = [{"id":179,"question":"艾青的代表作有( )","options":{"A":"《大堰河——我的保姆》","B":"《我爱这土地》","C":"《雪落在中国的土地上》","D":"《我用残损的手掌》"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":180,"question":"老舍的代表作有( )","options":{"A":"《骆驼祥子》","B":"《茶馆》","C":"《四世同堂》","D":"《龙须沟》"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":181,"question":"下列作品属于朱自清的有( )","options":{"A":"《背影》","B":"《荷塘月色》","C":"《匆匆》","D":"《桨声灯影里的秦淮河》"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":182,"question":"现代诗派中被称为“汉园三诗人”的是( )","options":{"A":"戴望舒","B":"卞之琳","C":"李广田","D":"何其芳"},"answer":"BCD","type":"multi","bank":"现代文学"},{"id":183,"question":"萧红的代表作有( )","options":{"A":"《呼兰河传》","B":"《马伯乐》","C":"《生死场》","D":"《边城》"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":184,"question":"茅盾的代表作有( )","options":{"A":"《子夜》","B":"《春蚕》","C":"《林家铺子》","D":"《蚀》三部曲"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":185,"question":"丁玲的代表作有( )","options":{"A":"《莎菲女士的日记》","B":"《太阳照在桑干河上》","C":"《我在霞村的时候》","D":"《暴风骤雨》"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":186,"question":"穆时英的代表作有( )","options":{"A":"《上海的狐步舞》","B":"《白金的女体塑像》","C":"《梅雨之夕》","D":"《梦之谷》"},"answer":"AB","type":"multi","bank":"现代文学"},{"id":187,"question":"冯至的代表作有( )","options":{"A":"《十四行集》","B":"《北游及其他》","C":"《昨日之歌》","D":"《画梦录》"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":188,"question":"巴金的“激流三部曲”包括( )","options":{"A":"《家》","B":"《春》","C":"《秋》","D":"《雾》"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":189,"question":"下列作品属于白话小说的有( )","options":{"A":"《狂人日记》","B":"《阿Q正传》","C":"《药》","D":"《三国演义》"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":190,"question":"闻一多的代表作有( )","options":{"A":"《死水》","B":"《红烛》","C":"《再别康桥》","D":"《雪花的快乐》"},"answer":"AB","type":"multi","bank":"现代文学"},{"id":191,"question":"沈从文的代表作有( )","options":{"A":"《边城》","B":"《湘西》","C":"《长河》","D":"《八骏图》"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":192,"question":"闻一多“三美”主张包括( )","options":{"A":"音乐美","B":"绘画美","C":"建筑美","D":"抒情美"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":193,"question":"属于赵树理《小二黑结婚》这篇小说中的人物形象有( )","options":{"A":"小二黑","B":"二诸葛","C":"孔乙己","D":"三仙姑"},"answer":"ABD","type":"multi","bank":"现代文学"},{"id":194,"question":"下列作家中，属于解放区作家的有( )","options":{"A":"丁玲","B":"赵树理","C":"周立波","D":"闻一多"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":195,"question":"下列属于“社会剖析派”小说家的是( )","options":{"A":"茅盾","B":"吴组缃","C":"沙汀","D":"艾芜"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":196,"question":"下列作品属于解放区文学的有( )","options":{"A":"《太阳照在桑干河上》","B":"《暴风骤雨》","C":"《白毛女》","D":"《小二黑结婚》"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":197,"question":"下列哪些主张或口号是五四新文化运动的核心内容?( )​","options":{"A":"提倡民主，反对专制","B":"提倡科学，反对迷信","C":"提倡新道德，反对旧道德","D":"提倡新文学，反对旧文学"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":198,"question":"南社三大诗人的是指( )","options":{"A":"柳亚子","B":"陈去病","C":"高旭","D":"夏曾佑"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":199,"question":"下列作品中，属于曹禺创作的有( )","options":{"A":"《屈原》","B":"《雷雨》","C":"《日出》","D":"《北京人》"},"answer":"BCD","type":"multi","bank":"现代文学"},{"id":200,"question":"下列属于海派文学在40年代的代表作有( )","options":{"A":"《金锁记》","B":"《倾城之恋》","C":"《上海的狐步舞》","D":"《春阳》"},"answer":"AB","type":"multi","bank":"现代文学"},{"id":201,"question":"下面的几部作品中，是鲁迅所写的有( )","options":{"A":"《狂人日记》","B":"《阿Q正传》","C":"《沉沦》","D":"《日出》"},"answer":"AB","type":"multi","bank":"现代文学"},{"id":202,"question":"下列作家中，属于“新感觉派”的有( )","options":{"A":"施蛰存","B":"穆时英","C":"刘呐鸥","D":"严复"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":203,"question":"施蛰存的代表作有( )","options":{"A":"《梅雨之夕》","B":"《春日》","C":"《石秀》","D":"《山峡中》"},"answer":"AC","type":"multi","bank":"现代文学"},{"id":204,"question":"下列的几部作品中，是沈从文所写的有( )","options":{"A":"《野草》","B":"《萧萧》","C":"《丈夫》","D":"《春风沉醉的晚上》"},"answer":"BC","type":"multi","bank":"现代文学"},{"id":205,"question":"臧克家的代表作有( )","options":{"A":"《老马》","B":"《有的人》","C":"《死水》","D":"《我爱这土地》"},"answer":"AB","type":"multi","bank":"现代文学"},{"id":206,"question":"赵树理的代表作有( )","options":{"A":"《小二黑结婚》","B":"《李有才板话》","C":"《李家庄的变迁》","D":"《暴风骤雨》"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":207,"question":"下列属于海派文学代表作家的有( )","options":{"A":"张爱玲","B":"穆时英","C":"施蛰存","D":"沈从文"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":208,"question":"下列属于陈独秀在五四文学革命中的贡献有( )","options":{"A":"发表《文学革命论》","B":"倡导“推倒旧文学，建设新文学”","C":"提出“八事”主张","D":"主编《新青年》"},"answer":"ABD","type":"multi","bank":"现代文学"},{"id":209,"question":"胡适的文学贡献包括( )","options":{"A":"提出“白话文运动”","B":"发表《文学改良刍议》","C":"创作《尝试集》","D":"倡导“人的文学”"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":210,"question":"张爱玲的代表作有( )","options":{"A":"《金锁记》","B":"《倾城之恋》","C":"《半生缘》","D":"《红玫瑰与白玫瑰》"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":211,"question":"下列作家属于东北作家群的有( )","options":{"A":"萧军","B":"萧红","C":"端木蕻良","D":"骆宾基"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":212,"question":"丁玲在40年代的代表作有( )","options":{"A":"《太阳照在桑干河上》","B":"《我在霞村的时候》","C":"《莎菲女士的日记》","D":"《在医院中》"},"answer":"ABD","type":"multi","bank":"现代文学"},{"id":213,"question":"五四文学革命的重要倡导者有( )","options":{"A":"胡适","B":"鲁迅","C":"陈独秀","D":"周作人"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":214,"question":"沈从文描写湘西世界的代表作有( )","options":{"A":"《边城》","B":"《长河》","C":"《萧萧》","D":"《丈夫》"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":215,"question":"戴望舒的代表作有( )","options":{"A":"《雨巷》","B":"《我用残损的手掌》","C":"《再别康桥》","D":"《死水》"},"answer":"AB","type":"multi","bank":"现代文学"},{"id":216,"question":"下列属于20年代乡土文学代表作家的有( )","options":{"A":"鲁迅","B":"沈从文","C":"废名","D":"郁达夫"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":217,"question":"下列属于30年代乡土文学代表作家的有( )","options":{"A":"沈从文","B":"沙汀","C":"艾芜","D":"张天翼"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":218,"question":"许地山的代表作有( )","options":{"A":"《缀网劳蛛》","B":"《空山灵雨》","C":"《春梦》","D":"《边城》"},"answer":"AB","type":"multi","bank":"现代文学"},{"id":219,"question":"下列作品属于左翼文学的有( )","options":{"A":"《莎菲女士的日记》","B":"《子夜》","C":"《骆驼祥子》","D":"《华威先生》"},"answer":"ABD","type":"multi","bank":"现代文学"},{"id":220,"question":"曹禺的话剧代表作有( )","options":{"A":"《雷雨》","B":"《日出》","C":"《北京人》","D":"《茶馆》"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":221,"question":"下列作家属于京派文学早期代表的有( )","options":{"A":"沈从文","B":"废名","C":"萧乾","D":"穆时英"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":222,"question":"钱钟书的代表作有( )","options":{"A":"《围城》","B":"《写在人生边上》","C":"《谈艺录》","D":"《管锥编》"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":223,"question":"冰心早期创作的核心主题有( )","options":{"A":"母爱","B":"童真","C":"自然","D":"革命"},"answer":"ABC","type":"multi","bank":"现代文学"},{"id":224,"question":"郁达夫的“自叙传”小说代表作有( )","options":{"A":"《沉沦》","B":"《春风沉醉的晚上》","C":"《薄奠》","D":"《迟桂花》"},"answer":"ABCD","type":"multi","bank":"现代文学"},{"id":225,"question":"下列作品中，属于鲁迅创作的有( )","options":{"A":"《边城》","B":"《狂人日记》","C":"《丈夫》","D":"《药》"},"answer":"BD","type":"multi","bank":"现代文学"},{"id":226,"question":"周立波的代表作有( )","options":{"A":"《暴风骤雨》","B":"《山乡巨变》","C":"《铁水奔流》","D":"《太阳照在桑干河上》"},"answer":"ABC","type":"multi","bank":"现代文学"}];
+var CULTURE_TF = [{"id":227,"question":"萧红的《呼兰河传》是一部严格按时间顺序叙事的长篇自传体小说。","answer":false,"type":"tf","bank":"现代文学"},{"id":228,"question":"“创造社”的成立时间晚于“文学研究会”，是五四时期重要的浪漫主义社团。","answer":true,"type":"tf","bank":"现代文学"},{"id":229,"question":"钱钟书的《围城》核心是描写爱情与婚姻的甜蜜与圆满。","answer":false,"type":"tf","bank":"现代文学"},{"id":230,"question":"巴金的《家》中，高觉新是一个彻底的反封建斗士形象。","answer":false,"type":"tf","bank":"现代文学"},{"id":231,"question":"许地山的小说融合宗教情怀，核心是歌颂人性的美好与宽容。​","answer":true,"type":"tf","bank":"现代文学"},{"id":232,"question":"老舍的《骆驼祥子》描写了上海车夫祥子的奋斗与堕落。","answer":false,"type":"tf","bank":"现代文学"},{"id":233,"question":"老舍的《骆驼祥子》中，祥子的悲剧仅源于个人的懒惰与堕落。","answer":false,"type":"tf","bank":"现代文学"},{"id":234,"question":"冯至的《十四行集》融合哲思与抒情，是中国现代十四行诗的经典。","answer":true,"type":"tf","bank":"现代文学"},{"id":235,"question":"郁达夫的《沉沦》采用“自叙传”形式，描写了知识分子的精神困境。","answer":true,"type":"tf","bank":"现代文学"},{"id":236,"question":"沈从文的《边城》以湘西茶峒为背景，歌颂了未经现代文明污染的“人生形式”。","answer":true,"type":"tf","bank":"现代文学"},{"id":237,"question":"戴望舒被誉为“雨巷诗人”，其诗歌属于象征派，善于营造朦胧意境。","answer":true,"type":"tf","bank":"现代文学"},{"id":238,"question":"沈从文的《边城》属于京派文学，核心是歌颂湘西的人性美与乡土诗意。","answer":true,"type":"tf","bank":"现代文学"},{"id":239,"question":"抗战时期国统区文学的核心主题是歌颂解放区的革命生活。","answer":false,"type":"tf","bank":"现代文学"},{"id":240,"question":"“中国现代文学”通常指1917年至1949年间的文学，以白话文运动为开端。","answer":true,"type":"tf","bank":"现代文学"},{"id":241,"question":"林纾通晓多国外语，并翻译了大量的外国小说。","answer":false,"type":"tf","bank":"现代文学"},{"id":242,"question":"曹禺的《雷雨》是中国现代话剧的成熟标志。​","answer":true,"type":"tf","bank":"现代文学"},{"id":243,"question":"周作人提出的“平民文学”主张，核心是文学应服务于底层民众，反对贵族文学。","answer":false,"type":"tf","bank":"现代文学"},{"id":244,"question":"郭沫若的《女神》充满了浪漫主义的激情，是中国新诗奠基之作。","answer":true,"type":"tf","bank":"现代文学"},{"id":245,"question":"“文学研究会”主张“为艺术而艺术”，是重要的浪漫主义文学社团。","answer":false,"type":"tf","bank":"现代文学"},{"id":246,"question":"“五四”新文学运动彻底否定了传统文化，全面西化。","answer":false,"type":"tf","bank":"现代文学"},{"id":247,"question":"施蛰存是中国现代心理分析小说的开创者之一。​","answer":true,"type":"tf","bank":"现代文学"},{"id":248,"question":"赵树理的《小二黑结婚》是典型的“问题小说”，旨在暴露农村的封建思想问题。","answer":false,"type":"tf","bank":"现代文学"},{"id":249,"question":"萧军是东北作家群核心人物，《八月的乡村》是其代表作。","answer":true,"type":"tf","bank":"现代文学"},{"id":250,"question":"钱钟书的《围城》主要讽刺了抗战期间知识分子的空虚、虚伪与困境。","answer":true,"type":"tf","bank":"现代文学"},{"id":251,"question":"五四文学革命的标志是1917年胡适在《新青年》发表《文学改良刍议》。","answer":true,"type":"tf","bank":"现代文学"},{"id":252,"question":"朱自清的《背影》是中国现代抒情散文的经典，核心歌颂父子深情。","answer":true,"type":"tf","bank":"现代文学"},{"id":253,"question":"冰心的《繁星》《春水》是中国现代抒情小诗的代表作，主要歌颂母爱、童真与自然。​","answer":true,"type":"tf","bank":"现代文学"},{"id":254,"question":"“山药蛋派”以赵树理为代表，特点是民族化、大众化，具有浓厚的山西地方色彩。","answer":true,"type":"tf","bank":"现代文学"},{"id":255,"question":"抗战时期的解放区文学，核心是描写工农兵的革命斗争与生活。","answer":true,"type":"tf","bank":"现代文学"},{"id":256,"question":"新月派的核心文学主张是“三美”，即音乐美、绘画美、建筑美，由徐志摩首次提出。","answer":false,"type":"tf","bank":"现代文学"},{"id":257,"question":"“新月派”提倡新诗的“三美”主张，即音乐美、绘画美、建筑美。","answer":true,"type":"tf","bank":"现代文学"},{"id":258,"question":"巴金的“激流三部曲”包括《家》《春》《秋》，核心是控诉封建大家庭的腐朽与黑暗。","answer":true,"type":"tf","bank":"现代文学"},{"id":259,"question":"“荷花淀派”以孙犁为代表，风格清新隽永，充满诗情画意。","answer":true,"type":"tf","bank":"现代文学"},{"id":260,"question":"茅盾的《子夜》以民族资本家吴荪甫的兴衰，揭示了民族资本主义在旧中国的光明前景。","answer":false,"type":"tf","bank":"现代文学"},{"id":261,"question":"艾青被誉为“诗坛泰斗”，其诗歌核心主题是歌颂土地与人民、光明与希望。​","answer":true,"type":"tf","bank":"现代文学"},{"id":262,"question":"穆时英是海派文学代表作家，擅长描写上海都市生活，采用意识流手法。","answer":true,"type":"tf","bank":"现代文学"},{"id":263,"question":"张爱玲的《金锁记》描写了曹七巧因情欲压抑而导致的性格扭曲与疯狂。","answer":true,"type":"tf","bank":"现代文学"},{"id":264,"question":"曹禺的《雷雨》中，周朴园是专制家长的典型，但作者也写了他对侍萍的怀念，人物形象复杂。","answer":true,"type":"tf","bank":"现代文学"},{"id":265,"question":"废名是京派文学代表作家，其小说语言简约，意境空灵。​","answer":true,"type":"tf","bank":"现代文学"},{"id":266,"question":"施蛰存的《梅雨之夕》是中国现代第一部心理分析小说。","answer":true,"type":"tf","bank":"现代文学"},{"id":267,"question":"“左翼文学”就是“革命文学”，两者概念完全相同。","answer":false,"type":"tf","bank":"现代文学"},{"id":268,"question":"解放区文学的核心方针是“文艺为工农兵服务”。","answer":true,"type":"tf","bank":"现代文学"},{"id":269,"question":"鲁迅的《狂人日记》是中国现代文学史上第一篇白话短篇小说。","answer":true,"type":"tf","bank":"现代文学"},{"id":270,"question":"茅盾的《子夜》成功塑造了民族资本家吴荪甫这一形象，证明了资本主义道路在中国的可行性。","answer":false,"type":"tf","bank":"现代文学"},{"id":271,"question":"鲁迅的《呐喊》是中国现代文学史上第一部白话短篇小说集。​","answer":true,"type":"tf","bank":"现代文学"},{"id":272,"question":"萧红的《呼兰河传》是一部自传体长篇小说，充满乡土诗意。​","answer":false,"type":"tf","bank":"现代文学"},{"id":598,"question":"诗剧是叙事诗的一种。","answer":true,"type":"tf","bank":"应用写作"},{"id":599,"question":"应用文书运用语言的标准是准确、简洁、生动。","answer":false,"type":"tf","bank":"应用写作"},{"id":600,"question":"纪要具有指导性。","answer":true,"type":"tf","bank":"应用写作"},{"id":601,"question":"总结是对已经完成的实践活动进行检查和分析的事务性文书。","answer":true,"type":"tf","bank":"应用写作"},{"id":602,"question":"作品的主题必须单一明确。","answer":false,"type":"tf","bank":"应用写作"},{"id":603,"question":"倒叙容易造成悬念，引人入胜。","answer":true,"type":"tf","bank":"应用写作"},{"id":604,"question":"文本思想即指通过文本写作的主要内容所表达出来的某种总体性、基本的意旨或者倾向。","answer":true,"type":"tf","bank":"应用写作"},{"id":605,"question":"文书写作中，在论证过程中允许对论点的重复充当证明过程。","answer":false,"type":"tf","bank":"应用写作"},{"id":606,"question":"新闻导语要有实质性内容，言之有物。","answer":true,"type":"tf","bank":"应用写作"},{"id":607,"question":"在个人生活和社会生活中，语言是最为重要的一个因素。","answer":true,"type":"tf","bank":"应用写作"},{"id":608,"question":"戏剧要融入音乐、舞蹈、绘画和雕刻等艺术手段塑造形象。","answer":true,"type":"tf","bank":"应用写作"},{"id":609,"question":"散文以抒情、叙述和议论为主要方式表达。","answer":true,"type":"tf","bank":"应用写作"},{"id":610,"question":"作者运用逆向思维容易导致写作逻辑混乱。","answer":false,"type":"tf","bank":"应用写作"},{"id":611,"question":"真正的辞藻美来源于语词的恰当使用与文本的整体表达效果的相互融合。","answer":true,"type":"tf","bank":"应用写作"},{"id":612,"question":"小说是通过语言文字对人类现实的表述。","answer":true,"type":"tf","bank":"应用写作"},{"id":613,"question":"形散神聚指散文要有固定的主题思想。","answer":true,"type":"tf","bank":"应用写作"},{"id":614,"question":"党政公文具有法定的权威性。","answer":true,"type":"tf","bank":"应用写作"},{"id":615,"question":"在这个文字愈来愈密集的社会，我们比以往任何时候都更需要读写技巧。","answer":true,"type":"tf","bank":"应用写作"},{"id":616,"question":"人们写作时离不开前辈作家的思维成果和行为活动。","answer":false,"type":"tf","bank":"应用写作"},{"id":617,"question":"读者坐着看报，记者站着写稿，指新闻写作要求短小精悍。","answer":true,"type":"tf","bank":"应用写作"},{"id":618,"question":"在所有的党政公文文种中，意见是唯一可上行、下行与平行的文种。","answer":false,"type":"tf","bank":"应用写作"},{"id":619,"question":"现代写作理论呈现一种开放的观念和立体动态的新视野。","answer":true,"type":"tf","bank":"应用写作"},{"id":620,"question":"作者描写人物的服饰属于肖像描写。","answer":true,"type":"tf","bank":"应用写作"},{"id":621,"question":"时事新闻写作不使用宣传腔调。","answer":false,"type":"tf","bank":"应用写作"},{"id":622,"question":"讲话稿是仅限于党政机关、企事业单位、社会团体使用的讲话类文书。","answer":false,"type":"tf","bank":"应用写作"},{"id":623,"question":"第二人称多用于抒情性较浓的作品。","answer":true,"type":"tf","bank":"应用写作"},{"id":624,"question":"为了突出主题，补充事实，新闻写作要注意交代背景。","answer":true,"type":"tf","bank":"应用写作"},{"id":625,"question":"短是现代小说的特征之一。","answer":true,"type":"tf","bank":"应用写作"},{"id":626,"question":"写作的最基本单位是语言，写作是语言艺术。","answer":true,"type":"tf","bank":"应用写作"},{"id":627,"question":"写作的材料包括事实性材料和观念性材料。","answer":true,"type":"tf","bank":"应用写作"},{"id":628,"question":"诗歌是一种用丰富新奇的想象，富有节奏、韵律的语言，高度概括地歌唱生活、抒发感情的文学体裁。","answer":true,"type":"tf","bank":"应用写作"},{"id":629,"question":"清代刘熙载就结构提出了“若筑室之须基构，裁衣之待缝缉矣”的观点。","answer":false,"type":"tf","bank":"应用写作"},{"id":630,"question":"在叙述人称上，第一人称最自由灵活。","answer":false,"type":"tf","bank":"应用写作"},{"id":631,"question":"文书写作中，真实准确、生动新颖都是选择材料的原则。","answer":true,"type":"tf","bank":"应用写作"},{"id":632,"question":"市民体新闻写作以市民为本，背离新华体新闻写作，这很不合时宜。","answer":false,"type":"tf","bank":"应用写作"},{"id":633,"question":"“计划三要素”包括目标、措施、步骤。","answer":true,"type":"tf","bank":"应用写作"},{"id":634,"question":"诗歌根据其表现内容的不同，可以分为格律诗、自由诗和民歌。","answer":false,"type":"tf","bank":"应用写作"},{"id":635,"question":"自信诚恳、扬长避短是求职信、推荐信的写作要求。","answer":true,"type":"tf","bank":"应用写作"},{"id":636,"question":"从本质上来说，抒情的基本表现方式有直接抒情和间接抒情两种。","answer":false,"type":"tf","bank":"应用写作"},{"id":637,"question":"主题不是文章的灵魂。","answer":false,"type":"tf","bank":"应用写作"},{"id":638,"question":"小说的形象思维不能运用幻想。","answer":false,"type":"tf","bank":"应用写作"},{"id":639,"question":"生活实践是确立写作主客体关系的根本途径。","answer":true,"type":"tf","bank":"应用写作"},{"id":640,"question":"写作学术论文难以体现作者的知识程度和研究能力。","answer":false,"type":"tf","bank":"应用写作"},{"id":641,"question":"秘书写作是职责写作、目的写作、应用写作、时效写作。","answer":true,"type":"tf","bank":"应用写作"},{"id":642,"question":"散文的文调应该是活泼的，而不是堆砌的。","answer":true,"type":"tf","bank":"应用写作"},{"id":643,"question":"文学体裁主要包括散文、诗歌、小说和戏剧四类。","answer":true,"type":"tf","bank":"应用写作"},{"id":644,"question":"戏剧是中国最早出现的行文体例之一。","answer":false,"type":"tf","bank":"应用写作"},{"id":645,"question":"完整的叙述有六要素，即时间、地点、人物、事件、原因、结果。","answer":true,"type":"tf","bank":"应用写作"},{"id":646,"question":"间接抒情指把感情融于形象之中，其特点是含蓄委婉、引人联想。","answer":true,"type":"tf","bank":"应用写作"},{"id":647,"question":"小说人物形象的鲜活主要依靠曲折多变的情节铺叙。","answer":true,"type":"tf","bank":"应用写作"},{"id":648,"question":"开幕词、闭幕词是带有礼仪性的致词。","answer":true,"type":"tf","bank":"应用写作"},{"id":649,"question":"人物形象是小说形象的核心。","answer":true,"type":"tf","bank":"应用写作"},{"id":650,"question":"秘书写作是上级机关实施管理的工具。","answer":true,"type":"tf","bank":"应用写作"},{"id":651,"question":"散文写作讲究以大见小。","answer":false,"type":"tf","bank":"应用写作"},{"id":652,"question":"作家使用的书面语言往往也是一种在口头广泛使用的语言。","answer":false,"type":"tf","bank":"应用写作"},{"id":653,"question":"小说题目是文本的一部分。","answer":true,"type":"tf","bank":"应用写作"},{"id":654,"question":"写作如果不具有精神创造性和交流性特征，就从根本上失去了意义和价值。","answer":true,"type":"tf","bank":"应用写作"},{"id":655,"question":"第一人称，我们通常称之为“万能人称”。","answer":false,"type":"tf","bank":"应用写作"},{"id":656,"question":"一般情况下，插叙可以频繁运用。","answer":false,"type":"tf","bank":"应用写作"},{"id":657,"question":"从事写作的人，应当像追求真理一样去追求语言。","answer":true,"type":"tf","bank":"应用写作"},{"id":658,"question":"主题是第一性的，材料是第二性的。","answer":false,"type":"tf","bank":"应用写作"},{"id":659,"question":"材料对于写作十分重要，是文章的血肉。","answer":true,"type":"tf","bank":"应用写作"},{"id":660,"question":"一般来说，材料的价值和意义在分析的过程中可以最终显示出来。","answer":false,"type":"tf","bank":"应用写作"},{"id":661,"question":"要进行准确的表达，主要在于正确地选用词语。","answer":false,"type":"tf","bank":"应用写作"},{"id":662,"question":"文学语言的阻拒性和陌生化效果是对常识的偏离，造成语言理解上的陌生感。","answer":false,"type":"tf","bank":"应用写作"}];
+var CULTURE_FILL = [{"id":370,"question":"众里寻他千百度，蓦然回首，⑳____。 (3.0)","answer":"那人却在灯火阑珊处","type":"fill","bank":"古代文学"},{"id":371,"question":"白居易的《琵琶行》中“同是天涯沦落人，________”抒发了被贬谪的苦闷。","answer":"相逢何必曾相识","type":"fill","bank":"古代文学"},{"id":372,"question":"李贺因其诗歌风格独特，被后世称为“______”。","answer":"诗鬼","type":"fill","bank":"古代文学"},{"id":373,"question":"且就洞庭赊月色， 。","answer":"将船买酒白云边","type":"fill","bank":"古代文学"},{"id":374,"question":"中国文学史上第一部文人词总集是《 》。","answer":"花间集","type":"fill","bank":"古代文学"},{"id":375,"question":"姜夔《暗香》中“何逊而今渐老，都忘却，______。”","answer":"春风词笔","type":"fill","bank":"古代文学"},{"id":376,"question":"曹丕的《________》是我国现存第一首完整的七言诗。","answer":"燕歌行","type":"fill","bank":"古代文学"},{"id":377,"question":"杜牧《泊秦淮》中“商女不知亡国恨”的下一句是“______”。","answer":"隔江犹唱后庭花","type":"fill","bank":"古代文学"},{"id":378,"question":"玄言诗盛行于________时期，核心内容是老庄玄学思想。","answer":"东晋","type":"fill","bank":"古代文学"},{"id":379,"question":"王维《山居秋暝》中“明月松间照”的下一句是“ ”。","answer":"清泉石上流","type":"fill","bank":"古代文学"},{"id":380,"question":"在词史上，“苏辛”一称呼是指⑰____与⑱____。 (6.0)","answer":"苏轼 第2空: 辛弃疾","type":"fill","bank":"古代文学"},{"id":381,"question":"“宋初三体”包括⑨____、白体和⑩____。 (6.0)","answer":"晚唐体 第2空: 西昆体","type":"fill","bank":"古代文学"},{"id":382,"question":"“永嘉四灵”是指徐照、徐玑、翁卷、________，均为永嘉人。","answer":"赵师秀","type":"fill","bank":"古代文学"},{"id":383,"question":"白居易的《________》讲述了唐玄宗与杨贵妃的爱情故事。","answer":"长恨歌","type":"fill","bank":"古代文学"},{"id":384,"question":"古文运动的倡导者是韩愈和________，主张恢复先秦两汉散文传统。","answer":"柳宗元","type":"fill","bank":"古代文学"},{"id":385,"question":"寻寻觅觅，⑯____，凄凄惨惨戚戚。(3.0)","answer":"冷冷清清","type":"fill","bank":"古代文学"},{"id":386,"question":"杜甫，字 。","answer":"子美","type":"fill","bank":"古代文学"},{"id":387,"question":"南宋“中兴四大家”指:⑱____、⑲____、范成大、尤袤。(6.0)","answer":"陆游 第2空: 杨万里","type":"fill","bank":"古代文学"},{"id":388,"question":"_______，贫贱夫妻百事哀。","answer":"诚知此恨人人有","type":"fill","bank":"古代文学"},{"id":389,"question":"张若虚的《________》被誉为“以孤篇压倒全唐”。","answer":"春江花月夜","type":"fill","bank":"古代文学"},{"id":390,"question":"抽刀断水水更流， 。","answer":"举杯消愁愁更愁","type":"fill","bank":"古代文学"},{"id":391,"question":"苏轼，字子瞻，号 。","answer":"东坡居士","type":"fill","bank":"古代文学"},{"id":392,"question":"李白被称为“________”，其诗歌风格豪放飘逸。","answer":"诗仙","type":"fill","bank":"古代文学"},{"id":393,"question":"⑮____，江湖夜雨十年灯。(3.0)","answer":"桃李春风一杯酒","type":"fill","bank":"古代文学"},{"id":394,"question":"宋代大晟词人群的核心是 。","answer":"周邦彦","type":"fill","bank":"古代文学"},{"id":395,"question":"王维晚年笃信佛教，其诗歌蕴含禅意，被称为“ ”。","answer":"诗佛","type":"fill","bank":"古代文学"},{"id":396,"question":"新乐府运动的核心主张是“________，歌诗合为事而作”。","answer":"文章合为时而著","type":"fill","bank":"古代文学"},{"id":397,"question":"，悠然见南山。","answer":"采菊东篱下","type":"fill","bank":"古代文学"},{"id":398,"question":"小楼一夜听春雨， 。","answer":"深巷明朝卖杏花","type":"fill","bank":"古代文学"},{"id":399,"question":"江西诗派因吕本中的《 》而得名。","answer":"江西诗社宗派图","type":"fill","bank":"古代文学"},{"id":400,"question":"宋代提出词“别是一家”之说的作家是 。","answer":"李清照","type":"fill","bank":"古代文学"},{"id":401,"question":"刘郎已恨蓬山远， 。","answer":"更隔蓬山一万重","type":"fill","bank":"古代文学"},{"id":402,"question":"杜甫“沉郁顿挫”的风格是其在③____一文中提出来的。(3.0)","answer":"《进雕赋表》","type":"fill","bank":"古代文学"},{"id":403,"question":"问君能有几多愁，⑫____。(3.0)","answer":"恰似一江春水向东流","type":"fill","bank":"古代文学"},{"id":404,"question":"白居易《长恨歌》中“回眸一笑百媚生”描写的人物是______。","answer":"杨玉环","type":"fill","bank":"古代文学"},{"id":405,"question":"志怪小说的代表作品是干宝的《________》，保留了大量民间传说。","answer":"搜神记","type":"fill","bank":"古代文学"},{"id":406,"question":"唐传奇《南柯太守传》的作者是______。","answer":"李公佐","type":"fill","bank":"古代文学"},{"id":407,"question":"唐宋八大家包括唐代的韩愈、柳宗元和宋代的欧阳修、苏洵、苏轼、苏辙、________、曾巩。","answer":"王安石","type":"fill","bank":"古代文学"},{"id":408,"question":"斜阳外，寒鸦数点， 。","answer":"流水绕孤村","type":"fill","bank":"古代文学"},{"id":409,"question":"李清照号________，其词风被称为“易安体”。","answer":"易安居士","type":"fill","bank":"古代文学"},{"id":410,"question":"孟浩然的《过故人庄》中“开轩面场圃，________”体现了田园生活的闲适。","answer":"把酒话桑麻","type":"fill","bank":"古代文学"},{"id":411,"question":"陈玄佑的⑥____是唐传奇走向成熟的标志。(3.0)","answer":"《离魂记》","type":"fill","bank":"古代文学"},{"id":412,"question":"人生到处知何似，⑪____。 (3.0)","answer":"应似飞鸿踏雪泥","type":"fill","bank":"古代文学"},{"id":413,"question":"文天祥的《过零丁洋》中“________，留取丹心照汗青”体现了民族气节。","answer":"人生自古谁无死","type":"fill","bank":"古代文学"},{"id":414,"question":"宋代话本《错斩崔宁》属于______类小说。","answer":"公案","type":"fill","bank":"古代文学"},{"id":415,"question":"“竹林七贤”包括嵇康、阮籍、山涛、向秀、刘伶、王戎、________。","answer":"阮咸","type":"fill","bank":"古代文学"},{"id":416,"question":"南唐词的代表人物有李煜、________、李璟。","answer":"冯延巳","type":"fill","bank":"古代文学"},{"id":417,"question":"李商隐擅长________诗，意境朦胧、含蓄委婉。","answer":"无题","type":"fill","bank":"古代文学"},{"id":418,"question":"杜甫“沉郁顿挫”的风格是其在③____一文中提出来的。(3.0)","answer":"《进雕赋表》","type":"fill","bank":"古代文学"},{"id":419,"question":"中唐时期是传奇的兴盛期，《枕中记》的作者是⑧____，《柳毅传》的作者是⑨____，《莺莺传》的作者是⑩____，《霍小玉传》的作者是⑪____ 。 (12.0)","answer":"沈既济 第2空: 李朝威 第3空: 元稹 第4空: 蒋防","type":"fill","bank":"古代文学"},{"id":420,"question":"李白《将进酒》中“天生我材必有用”的下一句是“______”。","answer":"千金散尽还复来","type":"fill","bank":"古代文学"},{"id":421,"question":"刘郎已恨蓬山远，⑦____。(3.0)","answer":"更隔蓬山一万重。","type":"fill","bank":"古代文学"},{"id":422,"question":"李煜的《浪淘沙令·帘外雨潺潺》中“流水落花春去也，________”是千古名句。","answer":"天上人间","type":"fill","bank":"古代文学"},{"id":423,"question":"，塞上风云接地阴。","answer":"江间波浪兼天涌","type":"fill","bank":"古代文学"},{"id":424,"question":"白居易在《与元九书》中将自己的诗歌分为④____、⑤____、⑥____和杂律诗四类。 (9.0)","answer":"讽喻诗 第2空: 闲适诗 第3空: 感伤诗","type":"fill","bank":"古代文学"},{"id":425,"question":"羌笛何须怨杨柳，②____。(3.0)","answer":"春风不度玉门关","type":"fill","bank":"古代文学"},{"id":426,"question":"“宋初三体”包括：晚唐体、白体和 。","answer":"西昆体","type":"fill","bank":"古代文学"},{"id":427,"question":"《文选》又称《________》，是我国现存最早的诗文总集。","answer":"昭明文选","type":"fill","bank":"古代文学"},{"id":428,"question":"大江东去，浪淘尽，⑰____。 (3.0)","answer":"千古风流人物","type":"fill","bank":"古代文学"},{"id":429,"question":"豪放词派的集大成者是________，其词多抒发抗金报国的壮志。","answer":"辛弃疾","type":"fill","bank":"古代文学"},{"id":430,"question":"南朝四百八十寺，⑦____。(3.0)","answer":"多少楼台烟雨中","type":"fill","bank":"古代文学"},{"id":431,"question":"“唐宋八大家”包括:⑫____、柳宗元、⑬____、⑭____、⑮____、⑯____、苏洵、曾巩。(15.0)","answer":"韩愈 第2空: 欧阳修 第3空: 苏轼 第4空: 苏辙 第5空: 王安石","type":"fill","bank":"古代文学"},{"id":432,"question":"辛弃疾的词集名为《________》，风格豪放雄浑。","answer":"稼轩词","type":"fill","bank":"古代文学"},{"id":433,"question":"正始文学的代表人物是阮籍和________，其作品多隐晦曲折地寄托情怀。","answer":"嵇康","type":"fill","bank":"古代文学"},{"id":434,"question":"岑参的《白雪歌送武判官归京》中“________，千树万树梨花开”是千古名句。","answer":"忽如一夜春风来","type":"fill","bank":"古代文学"},{"id":435,"question":"辛弃疾《永遇乐·京口北固亭怀古》中“千古江山，英雄无觅______。”","answer":"孙仲谋处","type":"fill","bank":"古代文学"},{"id":436,"question":"“苏门四学士”是指黄庭坚、秦观、晁补之、________。","answer":"张耒","type":"fill","bank":"古代文学"},{"id":437,"question":"宋代话本小说源于民间________艺术，多为口头讲述的底本。","answer":"说话","type":"fill","bank":"古代文学"},{"id":438,"question":"人生到处知何似， 。","answer":"应似飞鸿踏雪泥","type":"fill","bank":"古代文学"},{"id":439,"question":"陈玄佑的 是唐传奇走向成熟的标志。","answer":"《离魂记》）","type":"fill","bank":"古代文学"},{"id":440,"question":"“三曹”是指曹操、曹丕、________。","answer":"曹植","type":"fill","bank":"古代文学"},{"id":441,"question":"宋代词坛分为豪放词派和________词派，后者是主流。","answer":"婉约","type":"fill","bank":"古代文学"},{"id":442,"question":"南朝四百八十寺， 。","answer":"多少楼台烟雨中","type":"fill","bank":"古代文学"},{"id":443,"question":"初唐时期，张若虚的代表作是①____。 (3.0)","answer":"《春江花月夜》","type":"fill","bank":"古代文学"},{"id":444,"question":"柳宗元《江雪》中“孤舟蓑笠翁”的下一句是“______”。","answer":"独钓寒江雪","type":"fill","bank":"古代文学"},{"id":445,"question":"茅檐长扫净无苔， 。","answer":"花木成 畦 手自栽","type":"fill","bank":"古代文学"},{"id":446,"question":"杜甫被称为“________”，其诗歌被称为“诗史”。","answer":"诗圣","type":"fill","bank":"古代文学"},{"id":447,"question":"寻寻觅觅，⑯____，凄凄惨惨戚戚。(3.0)","answer":"冷冷清清","type":"fill","bank":"古代文学"},{"id":448,"question":"问君能有几多愁，⑫____。(3.0)","answer":"恰似一江春水向东流","type":"fill","bank":"古代文学"},{"id":449,"question":"盛唐山水田园诗派的代表人物是王维和________。","answer":"孟浩然","type":"fill","bank":"古代文学"},{"id":450,"question":"初唐时期，张若虚的代表作是①____。(3.0)","answer":"《春江花月夜》","type":"fill","bank":"古代文学"},{"id":451,"question":"“小李杜”是指晚唐的李商隐和________。","answer":"杜牧","type":"fill","bank":"古代文学"},{"id":452,"question":"宋初西昆体的代表人物有 、刘筠和钱惟演。","answer":"杨亿","type":"fill","bank":"古代文学"},{"id":453,"question":"唐传奇《柳毅传》的作者是______。","answer":"李朝威","type":"fill","bank":"古代文学"},{"id":454,"question":"朱门酒肉臭， 。","answer":"路有冻死骨","type":"fill","bank":"古代文学"},{"id":455,"question":"宋初西昆体的代表人物有⑬____、⑭____和钱惟演。(6.0)","answer":"杨亿 第2空: 刘筠","type":"fill","bank":"古代文学"},{"id":456,"question":"白居易《长恨歌》是根据唐玄宗与⑤____的爱情故事创作而成。(3.0)","answer":"杨玉环","type":"fill","bank":"古代文学"},{"id":457,"question":"中唐诗人孟郊和贾岛的诗歌风格，被苏轼称为“________”。","answer":"郊寒岛瘦","type":"fill","bank":"古代文学"},{"id":458,"question":"苏轼《定风波》中“莫听穿林打叶声”的下一句是“______”。","answer":"何妨吟啸且徐行","type":"fill","bank":"古代文学"},{"id":459,"question":"南朝四百八十寺，⑦____。(3.0)","answer":"多少楼台烟雨中","type":"fill","bank":"古代文学"},{"id":460,"question":"池塘生春草， 。","answer":"园柳变鸣禽","type":"fill","bank":"古代文学"},{"id":461,"question":"花间派的鼻祖是________，其词多写闺情，风格绮靡浮艳。","answer":"温庭筠","type":"fill","bank":"古代文学"},{"id":462,"question":"南宋“中兴四大家”包括尤袤、杨万里、 、范成大。","answer":"陆游","type":"fill","bank":"古代文学"},{"id":463,"question":"宫体诗形成于南朝________时期，内容多为宫廷生活和男女情爱。","answer":"齐梁","type":"fill","bank":"古代文学"},{"id":464,"question":"“三苏”是指苏洵、苏轼、________，均为唐宋八大家之一。","answer":"苏辙","type":"fill","bank":"古代文学"},{"id":465,"question":"南宋诗坛，出现“四灵诗派”，“四灵”是⑲____、徐玑、徐照、⑳____的合称。 (6.0)","answer":"赵师秀 第2空: 翁卷","type":"fill","bank":"古代文学"},{"id":466,"question":"，暗香浮动月黄昏。","answer":"疏影横斜水清浅","type":"fill","bank":"古代文学"},{"id":467,"question":"柳永大量创作________，完善了其体制，扩大了词的表现力。","answer":"慢词","type":"fill","bank":"古代文学"},{"id":468,"question":"杜甫的《登高》中“无边落木萧萧下，________”意境雄浑。","answer":"不尽长江滚滚来","type":"fill","bank":"古代文学"},{"id":469,"question":"唐代诗人中被称为“诗豪”的是______。","answer":"刘禹锡","type":"fill","bank":"古代文学"},{"id":470,"question":"宋代说话四家包括小说、 、讲史与合生。","answer":"说经","type":"fill","bank":"古代文学"},{"id":471,"question":"周邦彦的词集名为《________》，其词格律严谨，被尊为“词律之祖”。","answer":"清真词","type":"fill","bank":"古代文学"},{"id":472,"question":"初唐时期，________、宋之问完善了律诗格律，标志着近体诗成熟。","answer":"沈佺期","type":"fill","bank":"古代文学"},{"id":473,"question":"星垂平野阔， 。","answer":"月涌大江流","type":"fill","bank":"古代文学"},{"id":474,"question":"唐代文学中，李白与④____，合称“李杜”。(3.0)","answer":"杜甫","type":"fill","bank":"古代文学"},{"id":475,"question":"问君能有几多愁， 。","answer":"恰似一江春水向东流","type":"fill","bank":"古代文学"},{"id":476,"question":"江西诗派的领袖是________，主张“点铁成金”“夺胎换骨”。","answer":"黄庭坚","type":"fill","bank":"古代文学"},{"id":477,"question":"阮籍的《________》共82首，是五言咏怀诗的典范。","answer":"咏怀诗","type":"fill","bank":"古代文学"},{"id":478,"question":"羌笛何须怨杨柳，②____。(3.0)","answer":"春风不度玉门关","type":"fill","bank":"古代文学"},{"id":479,"question":"刘勰的《________》是中国古代文学理论的集大成之作，全书共50篇。","answer":"文心雕龙","type":"fill","bank":"古代文学"},{"id":480,"question":"“初唐四杰”是指王勃、杨炯、卢照邻、________。","answer":"骆宾王","type":"fill","bank":"古代文学"},{"id":481,"question":"刘禹锡《酬乐天扬州初逢席上见赠》中“沉舟侧畔千帆过”的下一句是“______”。","answer":"病树前头万木春","type":"fill","bank":"古代文学"},{"id":482,"question":"中国文学史上第一部文人词总集是⑧____。(3.0)","answer":"《花间集》","type":"fill","bank":"古代文学"},{"id":483,"question":"志人小说的代表作品是刘义庆的《________》。","answer":"世说新语","type":"fill","bank":"古代文学"},{"id":484,"question":"⑮____，江湖夜雨十年灯。 (3.0)","answer":"桃李春风一杯酒","type":"fill","bank":"古代文学"},{"id":485,"question":"李白的《静夜思》中“举头望明月，________”表达了思乡之情。","answer":"低头思故乡","type":"fill","bank":"古代文学"},{"id":486,"question":"即从巴峡穿巫峡， 。","answer":"便下襄阳向洛阳","type":"fill","bank":"古代文学"},{"id":487,"question":"范成大的《________》全面反映了农村四季的生活场景和农民疾苦。","answer":"四时田园杂兴","type":"fill","bank":"古代文学"},{"id":488,"question":"姜夔号________，其词集名为《白石道人歌曲》。","answer":"白石道人","type":"fill","bank":"古代文学"},{"id":489,"question":"豪放词派的开创者是________，其词打破了“诗庄词媚”的界限。","answer":"苏轼","type":"fill","bank":"古代文学"},{"id":490,"question":"山水诗派形成于南朝宋，其鼻祖是________。","answer":"谢灵运","type":"fill","bank":"古代文学"},{"id":491,"question":"战士军前半死生， 。","answer":"美人帐下犹歌舞","type":"fill","bank":"古代文学"},{"id":492,"question":"王粲的《________》是建安诗歌的代表作，描写了战乱后的民生凋敝。","answer":"七哀诗","type":"fill","bank":"古代文学"},{"id":493,"question":"“初唐四杰”指①____、杨炯、②____、③____，是高宗、武后时期的创作群体。(9.0)","answer":"王勃 第2空: 卢照邻 第3空: 骆宾王","type":"fill","bank":"古代文学"},{"id":494,"question":"王勃的《________》中“海内存知己，天涯若比邻”流传甚广。","answer":"送杜少府之任蜀州","type":"fill","bank":"古代文学"},{"id":495,"question":"“建安七子”包括王粲、刘桢、孔融、陈琳、阮瑀、应玚、________。","answer":"徐干","type":"fill","bank":"古代文学"},{"id":496,"question":"田园诗派的开创者是________，其作品风格质朴自然。","answer":"陶渊明","type":"fill","bank":"古代文学"},{"id":497,"question":"羁鸟恋旧林， 。","answer":"池鱼思故渊","type":"fill","bank":"古代文学"},{"id":498,"question":"新乐府运动的倡导者是白居易和________。","answer":"元稹","type":"fill","bank":"古代文学"},{"id":553,"question":"_____指通过作者或作品人物将情感直接表达出来，其特点是感情袒露、气势奔放。","answer":"直接抒情","type":"fill","bank":"应用写作"},{"id":554,"question":"党政机关公文由文秘部门或者_____统一管理。","answer":"专人","type":"fill","bank":"应用写作"},{"id":555,"question":"2012版国家标准将版心内的公文格式各要素划分为版头、主体、_____三部分，并标注页码，以使公文结构形式醒目。","answer":"版记","type":"fill","bank":"应用写作"},{"id":556,"question":"戏剧最基本的审美特征是_____。","answer":"矛盾冲突","type":"fill","bank":"应用写作"},{"id":557,"question":"_____是散文的首要特征。","answer":"真实","type":"fill","bank":"应用写作"},{"id":558,"question":"新闻写作中的_____，指写作要求真实和准确。","answer":"用事实说话","type":"fill","bank":"应用写作"},{"id":559,"question":"党政机关公文是党政机关实施领导、履行职能、处理_____的具有特定效力和规范体式的文书。","answer":"公务","type":"fill","bank":"应用写作"},{"id":560,"question":"写作感知注重选择事物丰富的形象特征，从而具有_____。","answer":"审美性","type":"fill","bank":"应用写作"},{"id":561,"question":"词语是作品的基本单位，_____是作品的骨干。","answer":"句子","type":"fill","bank":"应用写作"},{"id":562,"question":"写作作为一种劳动，首先是_____的和创造性的。","answer":"脑力","type":"fill","bank":"应用写作"},{"id":563,"question":"应用文书写作的要素有取材、_____、布局、造语。","answer":"立意","type":"fill","bank":"应用写作"},{"id":564,"question":"作家详尽地占有材料，这是形成_____的前提。","answer":"观点","type":"fill","bank":"应用写作"},{"id":565,"question":"平叙也就是传统小说中常说的“花开两朵，_____”。","answer":"各表一枝","type":"fill","bank":"应用写作"},{"id":566,"question":"上世纪80年代，新闻写作提倡_____，打破新华体一统天下的局面。","answer":"散文化","type":"fill","bank":"应用写作"},{"id":567,"question":"应用文书写作占有材料的途径，一是________所获，二是调查阅读所获。","answer":"亲身经历","type":"fill","bank":"应用写作"},{"id":568,"question":"影视文学写作要求突出最小的结构单位是_____。","answer":"镜头","type":"fill","bank":"应用写作"},{"id":569,"question":"素材是指作者为创作需要而通过各种途径所搜集的_____。","answer":"原始材料","type":"fill","bank":"应用写作"},{"id":570,"question":"写作是人类运用_____创造生命自由秩序的行为。","answer":"书面语言","type":"fill","bank":"应用写作"},{"id":571,"question":"公文是公务文书的简称。在我国，党政机关公文（简称党政公文）为_____公文。","answer":"主体","type":"fill","bank":"应用写作"},{"id":572,"question":"一般来说，作家追求文学语言的最高境界是_____。","answer":"风格","type":"fill","bank":"应用写作"},{"id":573,"question":"作者写散文时，可以说些对主题可有可无的话，这被称为_____。","answer":"闲话","type":"fill","bank":"应用写作"},{"id":574,"question":"开幕词宣告会议或活动开始，_____词宣告会议或活动结束。","answer":"闭幕","type":"fill","bank":"应用写作"},{"id":575,"question":"关于文章的结构，古人有“凤头、猪肚和_____”的说法。","answer":"豹尾","type":"fill","bank":"应用写作"},{"id":576,"question":"纪要是一种独立的公文文种，是会议的____性文件。","answer":"总结","type":"fill","bank":"应用写作"},{"id":577,"question":"主题是作者在文章中所表达的主要内容和_____。","answer":"中心思想","type":"fill","bank":"应用写作"},{"id":578,"question":"陆机《文赋》：“_____缘情而绮靡。”","answer":"诗","type":"fill","bank":"应用写作"},{"id":579,"question":"倡议书以_____来陈述主张，是国家民主进程发展的成果。","answer":"建言","type":"fill","bank":"应用写作"},{"id":580,"question":"一般来说，新闻写作形式单一，标题、导语和_____雷同。","answer":"背景","type":"fill","bank":"应用写作"},{"id":581,"question":"应用文书常用的说明方法有定义和表述、分类和比较、数字和_____。","answer":"图表","type":"fill","bank":"应用写作"},{"id":582,"question":"文学语言的_____，指向文本中的艺术世界。","answer":"内指性","type":"fill","bank":"应用写作"},{"id":583,"question":"本课程使用的教材《秘书写作（第四版）》编著者是_____。","answer":"郭冬","type":"fill","bank":"应用写作"},{"id":584,"question":"材料指的是写作需要的事实和_____。","answer":"事理","type":"fill","bank":"应用写作"},{"id":585,"question":"作者运用确立作品骨架的写作技法被称为_____。","answer":"立骨","type":"fill","bank":"应用写作"},{"id":586,"question":"按照秘密等级划分，党政公文可分为绝密件、____件、秘密件。","answer":"机密","type":"fill","bank":"应用写作"},{"id":587,"question":"_____是对生活中具有典型意义的细枝末节的描写。","answer":"细节描写","type":"fill","bank":"应用写作"},{"id":588,"question":"学术论文指研究有关学术问题，_____并加以论证的理论文章，简称论文。","answer":"提出观点","type":"fill","bank":"应用写作"},{"id":589,"question":"抒情诗是一种侧重于抒发作者主观情志和_____的诗体。","answer":"内心体验","type":"fill","bank":"应用写作"},{"id":590,"question":"创意写作是指无论是叙事还是议论，虚构还是写实，都需要表达自己对生活、世界的理解和想象，并且是_____的。","answer":"个人化","type":"fill","bank":"应用写作"},{"id":591,"question":"第二人称也被称为_____视角，使读者具有参与感。","answer":"对向","type":"fill","bank":"应用写作"},{"id":592,"question":"创造性思维的培养可以从_____和辐辏聚合两个方面进行。","answer":"辐射扩散","type":"fill","bank":"应用写作"},{"id":593,"question":"应用文书可以分为党政机关公文、事务文书、______文书三大类。","answer":"商务","type":"fill","bank":"应用写作"},{"id":594,"question":"秘书写作的目的性特点表现在针对性强、_____明确。","answer":"对象","type":"fill","bank":"应用写作"},{"id":595,"question":"感受能力不仅是写作主体由外向内的摄取能力，而且是_____的加工能力。","answer":"内在心理","type":"fill","bank":"应用写作"},{"id":596,"question":"测定一个作家文化素养的高低，首先是看他的_____怎么样。","answer":"语言","type":"fill","bank":"应用写作"},{"id":597,"question":"计划是预先拟定一定时间内的行动内容、步骤和方法的____性文书。","answer":"事务","type":"fill","bank":"应用写作"}];
+
+
+var mode = '';
+var quizQuestions = [];
+var userAnswers = {};
+var currentIndex = 0;
+var timerStart = 0;
+var timerInterval = null;
+var practiceAnswered = false;
+var practiceStats = { total: 0, correct: 0 };
+var practiceQueue = [];
+var activeBank = 'safety';
+var activeSubBank = 'all';
+
+
+
+// ---- Bank Switching ----
+function switchBank(bank) {
+  activeBank = bank;
+  activeSubBank = 'all';
+  document.querySelectorAll('.bank-tab').forEach(function(el) { el.classList.remove('active'); });
+  document.getElementById('bank-' + bank).classList.add('active');
+  var subTabs = document.getElementById('subTabs');
+  var examCard = document.getElementById('examCard');
+  if (bank === 'culture') {
+    subTabs.style.display = 'flex';
+    document.querySelectorAll('.sub-tab').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('sub-all').classList.add('active');
+    examCard.style.opacity = '0.35';
+    examCard.style.pointerEvents = 'none';
+    updateBankInfo();
+  } else {
+    subTabs.style.display = 'none';
+    examCard.style.opacity = '1';
+    examCard.style.pointerEvents = 'auto';
+    document.getElementById('bankInfo').textContent = '安全生产 · 197 题（单选 107 + 判断 90，支持刷题+考试）';
+  }
+  // Refresh question if already in practice mode
+  if (mode === 'practice') {
+    practiceStats = { total: 0, correct: 0 };
+    practiceQueue = [];
+    loadPracticeQuestion();
+  }
+}
+function switchSubBank(sub) {
+  activeSubBank = sub;
+  document.querySelectorAll('.sub-tab').forEach(function(el) { el.classList.remove('active'); });
+  document.getElementById('sub-' + sub).classList.add('active');
+  updateBankInfo();
+  // Refresh question if already in practice mode
+  if (mode === 'practice') {
+    practiceStats = { total: 0, correct: 0 };
+    practiceQueue = [];
+    loadPracticeQuestion();
+  }
+}
+function updateBankInfo() {
+  var pool = getActivePool();
+    var total = pool.choice.length + pool.tf.length + pool.multi.length + pool.fill.length;
+  var parts = [];
+  if (pool.choice.length) parts.push('单选'+pool.choice.length);
+  if (pool.tf.length) parts.push('判断'+pool.tf.length);
+  if (pool.multi.length) parts.push('多选'+pool.multi.length);
+  if (pool.fill.length) parts.push('填空'+pool.fill.length);
+  document.getElementById('bankInfo').textContent = '文化题库 · ' + (activeSubBank === 'all' ? '全部 ' + total : activeSubBank + ' ' + total) + ' 题（' + parts.join(' + ') + '）';
+}
+function getActivePool() {
+  if (activeBank === 'safety') {
+    return { choice: ALL_CHOICE, tf: ALL_TF, multi: [], fill: [] };
+  }
+  var filterFn = activeSubBank === 'all' ? function() { return true; } : function(q) { return q.bank === activeSubBank; };
+  return {
+    choice: CULTURE_CHOICE.filter(filterFn),
+    tf: CULTURE_TF.filter(filterFn),
+    multi: CULTURE_MULTI.filter(filterFn),
+    fill: CULTURE_FILL.filter(filterFn)
+  };
+}
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function checkFillAnswer(user, correct) {
+  if (!user || !correct) return false;
+  var u = user.replace(/\s+/g, '').toLowerCase();
+  var c = correct.replace(/\s+/g, '').toLowerCase();
+  if (u === c) return true;
+  if (c.indexOf(u) >= 0 && u.length >= 2 && u.length / c.length > 0.5) return true;
+  if (u.indexOf(c) >= 0 && c.length >= 2 && c.length / u.length > 0.5) return true;
+  return false;
+}
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---- Mode Selection ----
+function startPractice() {
+  mode = 'practice';
+  practiceStats = { total: 0, correct: 0 };
+  practiceQueue = [];
+  document.getElementById('modeSelect').style.display = 'none';
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('navPanel').style.display = 'none';
+  document.getElementById('submitArea').innerHTML = '';
+  loadPracticeQuestion();
+}
+
+function startExam() {
+  mode = 'exam';
+  var pool = getActivePool();
+  var choices = shuffle(pool.choice).slice(0, pool.tf.length > 0 ? 50 : (pool.choice.length >= 100 ? 100 : pool.choice.length));
+  var tfs = shuffle(pool.tf).slice(0, 50);
+  quizQuestions = shuffle(choices.concat(tfs));
+  userAnswers = {};
+  currentIndex = 0;
+  document.getElementById('modeSelect').style.display = 'none';
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('navPanel').style.display = 'block';
+  document.getElementById('resultArea').style.display = 'none';
+  renderExamModeBar();
+  renderNavigator();
+  renderCurrentQuestion();
+  updateNavButtons();
+  updateStats();
+  updateSubmitBtn();
+  timerStart = Date.now();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 1000);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToMenu() {
+  if (timerInterval) clearInterval(timerInterval);
+  document.getElementById('modeSelect').style.display = 'block';
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('resultArea').style.display = 'none';
+}
+
+// ---- Practice Mode ----
+function refillQueue() {
+  var pool = getActivePool();
+  practiceQueue = shuffle(pool.choice.concat(pool.tf).concat(pool.multi).concat(pool.fill));
+}
+
+function loadPracticeQuestion() {
+  practiceAnswered = false;
+  if (practiceQueue.length === 0) refillQueue();
+  var q = practiceQueue.pop();
+  quizQuestions = [q];
+  userAnswers = {};
+  currentIndex = 0;
+  var bar = '<div class="score-bar">';
+  var poolTotal = getActivePool();
+  bar += '<div class="info">' + (activeBank === 'safety' ? '安全生产' : activeSubBank === 'all' ? '文化题库' : activeSubBank) + ' · 题库共 ' + (poolTotal.choice.length + poolTotal.tf.length) + ' 题</div>';
+  bar += '<div class="practice-stats">已练 <span class="pt-correct" id="ptTotal">' + practiceStats.total + '</span> 题 · 正确 <span class="pt-correct" id="ptCorrect">' + practiceStats.correct + '</span></div>';
+  bar += '</div>';
+  document.getElementById('modeBar').innerHTML = bar;
+  renderCurrentQuestion();
+  document.getElementById('feedbackArea').innerHTML = '';
+  document.getElementById('navButtons').innerHTML = '';
+  document.getElementById('submitArea').innerHTML = '';
+  document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---- Exam Mode ----
+function renderExamModeBar() {
+  var html = '<div class="score-bar">';
+  html += '<div class="info">已答 <span id="answeredCount">0</span>/<span id="totalCount">' + quizQuestions.length + '</span></div>';
+  html += '<div class="progress"><span id="progressPercent">0</span>%</div>';
+  html += '<div class="timer"><span id="timerDisplay">00:00</span></div>';
+  html += '</div>';
+  document.getElementById('modeBar').innerHTML = html;
+}
+
+function renderNavigator() {
+  var html = '<div class="nav-panel-inner"><div class="nav-title">答题卡</div><div class="nav-grid">';
+  for (var i = 0; i < quizQuestions.length; i++) {
+    var cls = 'nav-dot';
+    if (i === currentIndex) cls += ' current';
+    else if (userAnswers[i + 1] !== undefined) cls += ' answered';
+    html += '<div class="' + cls + '" onclick="goToQuestion(' + i + ')">' + (i + 1) + '</div>';
+  }
+  html += '</div><div class="nav-legend"><span><i class="unanswered"></i>未答</span><span><i class="current"></i>当前</span><span><i class="answered"></i>已答</span></div></div>';
+  document.getElementById('navPanel').innerHTML = html;
+}
+
+function goToQuestion(index) {
+  currentIndex = index;
+  renderCurrentQuestion();
+  renderNavigator();
+  updateNavButtons();
+  document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---- Question Rendering ----
+function renderCurrentQuestion() {
+  var q = quizQuestions[currentIndex];
+  var qNum = currentIndex + 1;
+  var html = '<div class="question-card" id="qcard">';
+  html += '<div class="q-header">';
+  var typeLabel = q.type === 'choice' ? '单选' : q.type === 'multi' ? '多选' : q.type === 'fill' ? '填空' : '判断';
+  html += '<span class="q-meta ' + q.type + '">' + typeLabel + '</span>';
+  html += '<span class="q-num">第 ' + qNum + ' 题 / 共 ' + quizQuestions.length + ' 题</span>';
+  html += '</div>';
+  html += '<div class="q-text">' + esc(q.question) + '</div>';
+  html += '<div class="answer-area">';
+
+  var existingAns = userAnswers[qNum];
+
+  if (q.type === 'choice') {
+    html += '<div class="options" id="optionsContainer">';
+    var letters = Object.keys(q.options).sort();
+    for (var j = 0; j < letters.length; j++) {
+      var l = letters[j];
+      var sel = (existingAns === l) ? ' selected' : '';
+      html += '<div class="opt-row' + sel + '" id="opt-' + l + '" onclick="selectOpt(\'' + l + '\')">';
+      html += '<div class="radio-dot"></div>';
+      html += '<span class="opt-letter">' + l + '</span>';
+      html += '<span class="opt-text">' + esc(q.options[l]) + '</span>';
+      html += '</div>';
+    }
+    html += '</div>';
+  } else if (q.type === 'multi') {
+    html += '<div class="options" id="optionsContainer">';
+    var lettersM = Object.keys(q.options).sort();
+    var selectedM = existingAns ? existingAns.split('') : [];
+    for (var k = 0; k < lettersM.length; k++) {
+      var lm = lettersM[k];
+      var selM = selectedM.indexOf(lm) >= 0 ? ' selected' : '';
+      html += '<div class="opt-row' + selM + '" id="opt-' + lm + '" onclick="toggleMulti(\'' + lm + '\')">';
+      html += '<div class="check-box"></div>';
+      html += '<span class="opt-letter">' + lm + '</span>';
+      html += '<span class="opt-text">' + esc(q.options[lm]) + '</span>';
+      html += '</div>';
+    }
+    html += '</div>';
+    html += '<button class="btn btn-primary" style="width:100%;margin-top:12px" id="multiConfirm" onclick="confirmMultiAnswer()">确认选择</button>';
+  } else if (q.type === 'fill') {
+    html += '<div class="fill-row"><input type="text" class="fill-input" id="fillInput" placeholder="请输入答案" value="' + esc(existingAns || '') + '" autocomplete="off" autocorrect="off" autocapitalize="off" onkeydown="if(event.key===\'Enter\')confirmFillAnswer()">';
+    html += '<button class="btn btn-fill-confirm" id="fillConfirmBtn" onclick="confirmFillAnswer()">确定</button></div>';
+  } else {
+    html += '<div class="tf-options" id="optionsContainer">';
+    html += '<div class="tf-opt' + (existingAns === true ? ' selected' : '') + '" id="opt-true" onclick="selectOpt(true)"><span class="tf-icon">&#9711;</span>正确</div>';
+    html += '<div class="tf-opt' + (existingAns === false ? ' selected' : '') + '" id="opt-false" onclick="selectOpt(false)"><span class="tf-icon">&#10005;</span>错误</div>';
+    html += '</div>';
+  }
+  html += '</div>';
+  html += '</div>';
+  document.getElementById('questionCard').innerHTML = html;
+  document.getElementById('feedbackArea').innerHTML = '';
+}
+
+function selectOpt(val) {
+  if (practiceAnswered && mode === 'practice') return;
+  var q = quizQuestions[currentIndex];
+  if (q.type !== 'choice' && q.type !== 'tf') return;
+  // Update UI
+  if (typeof val === 'string') {
+    var rows = document.querySelectorAll('.opt-row');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove('selected');
+    var el = document.getElementById('opt-' + val);
+    if (el) el.classList.add('selected');
+  } else {
+    var t = document.getElementById('opt-true');
+    var f = document.getElementById('opt-false');
+    if (t) t.classList.remove('selected');
+    if (f) f.classList.remove('selected');
+    if (val === true && t) t.classList.add('selected');
+    if (val === false && f) f.classList.add('selected');
+  }
+
+  if (mode === 'practice') {
+    userAnswers[currentIndex + 1] = val;
+    confirmPracticeAnswer();
+  } else {
+    onExamAnswer(currentIndex + 1, val);
+  }
+}
+
+
+// ---- Multi-select ----
+function toggleMulti(letter) {
+  if (practiceAnswered && mode === 'practice') return;
+  var el = document.getElementById('opt-' + letter);
+  if (!el) return;
+  el.classList.toggle('selected');
+}
+function confirmMultiAnswer() {
+  var selected = [];
+  document.querySelectorAll('#optionsContainer .opt-row.selected').forEach(function(el) {
+    var letter = el.querySelector('.opt-letter');
+    if (letter) selected.push(letter.textContent);
+  });
+  if (selected.length === 0) return;
+  var val = selected.sort().join('');
+  if (mode === 'practice') {
+    userAnswers[currentIndex + 1] = val;
+    confirmPracticeAnswer();
+  } else {
+    onExamAnswer(currentIndex + 1, val);
+  }
+}
+function confirmFillAnswer() {
+  var input = document.getElementById('fillInput');
+  if (!input) return;
+  var val = input.value.trim();
+  if (!val) return;
+  if (mode === 'practice') {
+    userAnswers[currentIndex + 1] = val;
+    confirmPracticeAnswer();
+  } else {
+    onExamAnswer(currentIndex + 1, val);
+  }
+}
+
+// ---- Practice: Confirm Answer ----
+function confirmPracticeAnswer() {
+  var q = quizQuestions[currentIndex];
+  var userAns = userAnswers[currentIndex + 1];
+  if (userAns === undefined) return;
+
+  practiceAnswered = true;
+  practiceStats.total++;
+  var isCorrect;
+    if (q.type === 'multi') {
+      isCorrect = (userAns === q.answer);
+    } else if (q.type === 'fill') {
+      isCorrect = checkFillAnswer(userAns, q.answer);
+    } else {
+      isCorrect = (userAns === q.answer);
+    }
+  if (isCorrect) practiceStats.correct++;
+  document.getElementById('ptTotal').textContent = practiceStats.total;
+  document.getElementById('ptCorrect').textContent = practiceStats.correct;
+
+  if (q.type === 'choice') {
+    var letters = Object.keys(q.options);
+    for (var j = 0; j < letters.length; j++) {
+      var l = letters[j];
+      var el = document.getElementById('opt-' + l);
+      if (!el) continue;
+      el.style.pointerEvents = 'none';
+      if (l === q.answer) el.classList.add('correct');
+      if (l === userAns && userAns !== q.answer) el.classList.add('wrong');
+    }
+  } else if (q.type === 'multi') {
+    var lettersM = Object.keys(q.options);
+    for (var k = 0; k < lettersM.length; k++) {
+      var lm = lettersM[k];
+      var elm = document.getElementById('opt-' + lm);
+      if (!elm) continue;
+      elm.style.pointerEvents = 'none';
+      if (q.answer.indexOf(lm) >= 0) elm.classList.add('correct');
+      else if (userAns.indexOf(lm) >= 0) elm.classList.add('wrong');
+    }
+    var mbtn = document.getElementById('multiConfirm');
+    if (mbtn) mbtn.style.display = 'none';
+  } else if (q.type === 'fill') {
+    var fi = document.getElementById('fillInput');
+    if (fi) { fi.disabled = true; fi.classList.add(isCorrect ? 'correct' : 'wrong'); }
+    var fbtn = document.getElementById('fillConfirmBtn');
+    if (fbtn) fbtn.style.display = 'none';
+    if (!isCorrect) {
+      document.getElementById('feedbackArea').innerHTML += '<div class="fill-answer">正确答案：' + esc(q.answer) + '</div>';
+    }
+  } else {
+    var t = document.getElementById('opt-true');
+    var f = document.getElementById('opt-false');
+    if (t) t.style.pointerEvents = 'none';
+    if (f) f.style.pointerEvents = 'none';
+    if (q.answer === true && t) t.classList.add('correct');
+    else if (f) f.classList.add('correct');
+    if (userAns !== q.answer) {
+      if (userAns === true && t) t.classList.add('wrong');
+      else if (f) f.classList.add('wrong');
+    }
+  }
+
+  if (isCorrect) {
+    document.getElementById('feedbackArea').innerHTML = '<div class="feedback ok">&#10003; 回答正确</div>';
+  } else {
+    var correctText;
+    if (q.type === 'multi') {
+      var multiAns = q.answer.split('').map(function(l) { return l + '. ' + q.options[l]; }).join('；');
+      correctText = multiAns;
+    } else if (q.type === 'fill') {
+      correctText = q.answer;
+    } else if (q.type === 'choice') {
+      correctText = q.answer + '. ' + q.options[q.answer];
+    } else {
+      correctText = q.answer ? '正确' : '错误';
+    }
+    document.getElementById('feedbackArea').innerHTML = '<div class="feedback fail">&#10007; 回答错误 · 正确答案：' + esc(correctText) + '</div>';
+  }
+
+  document.getElementById('navButtons').innerHTML = '<button class="btn btn-primary" onclick="loadPracticeQuestion()" style="width:100%">下一题</button>';
+}
+
+// ---- Exam Mode Logic ----
+function onExamAnswer(qNum, val) {
+  userAnswers[qNum] = val;
+  renderNavigator();
+  updateStats();
+  updateSubmitBtn();
+  var nextUnanswered = -1;
+  for (var i = currentIndex + 1; i < quizQuestions.length; i++) {
+    if (userAnswers[i + 1] === undefined) { nextUnanswered = i; break; }
+  }
+  if (nextUnanswered === -1) {
+    for (var i = 0; i < quizQuestions.length; i++) {
+      if (userAnswers[i + 1] === undefined) { nextUnanswered = i; break; }
+    }
+  }
+  if (nextUnanswered >= 0) {
+    currentIndex = nextUnanswered;
+    renderCurrentQuestion();
+    renderNavigator();
+    updateNavButtons();
+    document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    renderNavigator();
+    updateNavButtons();
+  }
+}
+
+function nextQuestion() {
+  if (currentIndex < quizQuestions.length - 1) {
+    currentIndex++;
+    renderCurrentQuestion();
+    renderNavigator();
+    updateNavButtons();
+    document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function prevQuestion() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderCurrentQuestion();
+    renderNavigator();
+    updateNavButtons();
+    document.getElementById('questionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function updateNavButtons() {
+  if (mode === 'exam') {
+    document.getElementById('navButtons').innerHTML =
+      '<button class="btn btn-secondary" onclick="prevQuestion()"' + (currentIndex === 0 ? ' disabled' : '') + '>上一题</button>' +
+      '<button class="btn btn-primary" onclick="nextQuestion()"' + (currentIndex === quizQuestions.length - 1 ? ' disabled' : '') + '>下一题</button>';
+  }
+}
+
+function updateStats() {
+  var count = Object.keys(userAnswers).length;
+  document.getElementById('answeredCount').textContent = count;
+  document.getElementById('progressPercent').textContent = Math.round(count / quizQuestions.length * 100);
+}
+
+function updateSubmitBtn() {
+  var remaining = quizQuestions.length - Object.keys(userAnswers).length;
+  if (remaining <= 0) {
+    document.getElementById('submitArea').innerHTML = '<button class="btn btn-submit" onclick="submitExam()">提交答卷</button>';
+    document.getElementById('emptyWarn').style.display = 'none';
+  } else {
+    document.getElementById('submitArea').innerHTML = '<button class="btn btn-submit" disabled>全部答完后可提交（还差 ' + remaining + ' 题）</button>';
+  }
+}
+
+function updateTimer() {
+  var elapsed = Math.floor((Date.now() - timerStart) / 1000);
+  var mins = Math.floor(elapsed / 60);
+  var secs = elapsed % 60;
+  document.getElementById('timerDisplay').textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+}
+
+// ---- Submit Exam ----
+function submitExam() {
+  var unanswered = quizQuestions.length - Object.keys(userAnswers).length;
+  if (unanswered > 0) {
+    document.getElementById('emptyWarn').style.display = 'block';
+    document.getElementById('emptyWarn').textContent = '还有 ' + unanswered + ' 题未作答，请完成所有题目';
+    return;
+  }
+  if (timerInterval) clearInterval(timerInterval);
+
+  var correct = 0;
+  var wrongList = [];
+  for (var i = 0; i < quizQuestions.length; i++) {
+    var q = quizQuestions[i];
+    var qNum = i + 1;
+    var userAns = userAnswers[qNum];
+    if (userAns === q.answer) correct++;
+    else wrongList.push({ num: qNum, question: q.question, type: q.type, options: q.options, userAnswer: userAns, correctAnswer: q.answer });
+  }
+
+  var score = correct;
+  var pct = Math.round(score / Math.max(1, quizQuestions.length) * 100);
+  var elapsed = Math.floor((Date.now() - timerStart) / 1000);
+  var mins = Math.floor(elapsed / 60);
+  var timeStr = mins + ' 分 ' + (elapsed % 60) + ' 秒';
+
+  var gradeColor, gradeText;
+  if (score >= 90) { gradeColor = 'var(--green)'; gradeText = '优秀'; }
+  else if (score >= 75) { gradeColor = 'var(--blue)'; gradeText = '良好'; }
+  else if (score >= 60) { gradeColor = 'var(--orange)'; gradeText = '及格'; }
+  else { gradeColor = 'var(--red)'; gradeText = '未通过'; }
+
+  var html = '<div class="result-wrap">';
+  // Score ring
+  var circum = 377; // 2 * PI * 60
+  var offset = circum - (pct / 100) * circum;
+  html += '<div class="score-ring"><svg width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" fill="none" stroke="#eee" stroke-width="8"/><circle cx="70" cy="70" r="60" fill="none" stroke="' + gradeColor + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + circum + '" stroke-dashoffset="' + offset + '" style="transition:stroke-dashoffset .8s cubic-bezier(.25,.1,.25,1)"/></svg>';
+  html += '<div class="val" style="color:' + gradeColor + '">' + score + '</div></div>';
+  html += '<div class="score-grade">' + gradeText + '</div>';
+  html += '<div class="score-meta">共 ' + quizQuestions.length + ' 题 · 答对 ' + correct + ' 题 · 答错 ' + wrongList.length + ' 题</div>';
+  html += '<div class="score-meta">用时 ' + timeStr + '</div>';
+
+  if (wrongList.length > 0) {
+    html += '<div class="review-section"><h2>错题回顾</h2>';
+    for (var w = 0; w < wrongList.length; w++) {
+      var wq = wrongList[w];
+      html += '<div class="review-item">';
+      html += '<div class="ri-num">第 ' + wq.num + ' 题 · ' + (wq.type === 'choice' ? '单选题' : '判断题') + '</div>';
+      html += '<div class="ri-q">' + esc(wq.question) + '</div>';
+      if (wq.type === 'choice') {
+        var uTxt = wq.options && wq.options[wq.userAnswer] ? wq.userAnswer + '. ' + wq.options[wq.userAnswer] : '未作答';
+        var cTxt = wq.options && wq.options[wq.correctAnswer] ? wq.correctAnswer + '. ' + wq.options[wq.correctAnswer] : '';
+        html += '<div class="ri-ans">你的答案：<span class="a-wrong">' + esc(uTxt) + '</span></div>';
+        html += '<div class="ri-ans">正确答案：<span class="a-right">' + esc(cTxt) + '</span></div>';
+      } else {
+        html += '<div class="ri-ans">你的答案：<span class="a-wrong">' + (wq.userAnswer === true ? '正确' : wq.userAnswer === false ? '错误' : '未作答') + '</span></div>';
+        html += '<div class="ri-ans">正确答案：<span class="a-right">' + (wq.correctAnswer === true ? '正确' : '错误') + '</span></div>';
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+  } else {
+    html += '<div class="review-section"><h2 style="text-align:center">全部正确，恭喜&#127881;</h2></div>';
+  }
+
+  html += '<div class="btn-group"><button class="btn btn-primary" onclick="startExam()">重新考试</button><button class="btn btn-secondary" onclick="backToMenu()">返回菜单</button></div>';
+  html += '</div>';
+
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('resultArea').innerHTML = html;
+  document.getElementById('resultArea').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---- Keyboard ----
+document.addEventListener('keydown', function(e) {
+  // Skip if typing in an input field
+  var tag = (document.activeElement || {}).tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+  if (document.getElementById('resultArea').style.display !== 'none') return;
+  if (document.getElementById('quizArea').style.display === 'none') return;
+  if (mode === 'exam') {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevQuestion(); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); nextQuestion(); }
+  }
+  if (!practiceAnswered) {
+    var q = quizQuestions[currentIndex];
+    if (q.type === 'fill' || q.type === 'multi') return;
+    if (e.key === '1' || e.key === 'a' || e.key === 'A') selectOpt('A');
+    if (e.key === '2' || e.key === 'b' || e.key === 'B') selectOpt('B');
+    if (e.key === '3' || e.key === 'c' || e.key === 'C') selectOpt('C');
+    if (e.key === '4' || e.key === 'd' || e.key === 'D') selectOpt('D');
+  } else {
+    if ((e.key === 'Enter' || e.key === 'ArrowRight') && mode === 'practice') { e.preventDefault(); loadPracticeQuestion(); }
+  }
+});
+
+</script>
+</body>
+</html>
